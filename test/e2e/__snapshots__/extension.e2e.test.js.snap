@@ -204,15 +204,15 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
 exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips and translation > translated 1`] = `
 "<div class="content">
   <ul class="task-constraints">
-    <li data-original-html="<b>Time limit:</b> 1.00 s">
+    <li>
       "[vi] Time limit: 1.00 s"
-    <li data-original-html="<b>Memory limit:</b> 512 MB">
+    <li>
       "[vi] Memory limit: 512 MB"
   " "
   <div class="md">
-    <p data-original-html="Loose <b>bold</b> intro.">
+    <p>
       "[vi] Loose bold intro."
-    <p data-original-html="You are given all numbers <span class="math math-inline">1,2,\\ldots,n</span> except one.">
+    <p>
       "[vi] You are given all numbers "
       <span class="math math-inline">
         "1,2,\\\\ldots,n"
@@ -221,7 +221,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
     <h1 id="input">
       "Input"
     " "
-    <p data-original-html="The first line contains <code>n</code>.">
+    <p>
       "[vi] The first line contains "
       <code>
         "n"
@@ -230,7 +230,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
     <h1 id="example">
       "Example"
     " "
-    <p data-original-html="Input:" style="display: none">
+    <p style="display: none">
       "[vi] Input:"
     " "
     <div class="ext-pre-wrapper">
@@ -242,7 +242,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
       <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
         "5\\n2 3 1 5\\n"
     " "
-    <p data-original-html="Output:" style="display: none">
+    <p style="display: none">
       "[vi] Output:"
     " "
     <div class="ext-pre-wrapper">
@@ -254,7 +254,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
       <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
         "4\\n"
     " "
-    <p data-original-html="Another block">
+    <p>
       "[vi] Another block"
     " "
     <div class="ext-pre-wrapper">

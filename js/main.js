@@ -800,7 +800,7 @@ ${sortOptionsHtml("\n")}
 
   // src/features/translation/translate-statement.js
   var INLINE_TAGS = /* @__PURE__ */ new Set(["SPAN", "A", "B", "I", "STRONG", "EM", "CODE", "SUB", "SUP", "BR"]);
-  var ORIGINAL_ATTRIBUTE = "data-original-html";
+  var originals = /* @__PURE__ */ new WeakMap();
   var wrapLooseInlineContent = (document2, statement) => {
     let paragraph = null;
     Array.from(statement.childNodes).forEach((node) => {
@@ -822,12 +822,19 @@ ${sortOptionsHtml("\n")}
       }
     });
   };
+  var copyOfOriginal = (element) => {
+    let original = originals.get(element);
+    if (!original) {
+      original = element.ownerDocument.implementation.createHTMLDocument("").importNode(element, true);
+      originals.set(element, original);
+    }
+    return (
+      /** @type {HTMLElement} */
+      original.cloneNode(true)
+    );
+  };
   var translateElement = async (document2, element, translate) => {
-    if (!element.hasAttribute(ORIGINAL_ATTRIBUTE)) element.setAttribute(ORIGINAL_ATTRIBUTE, element.innerHTML);
-    const original = new DOMParser().parseFromString(
-      element.getAttribute(ORIGINAL_ATTRIBUTE) ?? "",
-      "text/html"
-    ).body;
+    const original = copyOfOriginal(element);
     const protectedNodes = Array.from(original.querySelectorAll(".math, code"));
     protectedNodes.forEach((node, index) => node.replaceWith(document2.createTextNode(placeholderFor(index))));
     const text = original.innerText;

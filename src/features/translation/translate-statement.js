@@ -2,7 +2,8 @@ import { placeholderFor, splitOnPlaceholders } from "../../core/translation-text
 import { queryElement, queryElements } from "../../ui/dom.js";
 
 const INLINE_TAGS = new Set(["SPAN", "A", "B", "I", "STRONG", "EM", "CODE", "SUB", "SUP", "BR"]);
-const ORIGINAL_ATTRIBUTE = "data-original-html";
+/** @type {WeakMap<HTMLElement, HTMLElement>} Elements as they were before their first translation. */
+const originals = new WeakMap();
 
 /**
  * Wraps text and inline elements sitting directly in the statement into paragraphs,
@@ -32,18 +33,29 @@ export const wrapLooseInlineContent = (document, statement) => {
 };
 
 /**
- * Translates one element from its original markup, leaving formulas and code untouched.
+ * A fresh copy of the untranslated element. The saved copy stays in an inert document and is
+ * never turned into text and back, so nothing on the page is reinterpreted as markup.
+ *
+ * @param {HTMLElement} element
+ */
+const copyOfOriginal = (element) => {
+    let original = originals.get(element);
+    if (!original) {
+        original = element.ownerDocument.implementation.createHTMLDocument("").importNode(element, true);
+        originals.set(element, original);
+    }
+    return /** @type {HTMLElement} */ (original.cloneNode(true));
+};
+
+/**
+ * Translates one element from its original content, leaving formulas and code untouched.
  *
  * @param {Document} document
- * @param {Element} element
+ * @param {HTMLElement} element
  * @param {(text: string) => Promise<string>} translate
  */
 const translateElement = async (document, element, translate) => {
-    if (!element.hasAttribute(ORIGINAL_ATTRIBUTE)) element.setAttribute(ORIGINAL_ATTRIBUTE, element.innerHTML);
-    const original = new DOMParser().parseFromString(
-        element.getAttribute(ORIGINAL_ATTRIBUTE) ?? "",
-        "text/html"
-    ).body;
+    const original = copyOfOriginal(element);
 
     const protectedNodes = Array.from(original.querySelectorAll(".math, code"));
     protectedNodes.forEach((node, index) => node.replaceWith(document.createTextNode(placeholderFor(index))));

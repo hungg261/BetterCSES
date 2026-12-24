@@ -168,9 +168,9 @@ exports[`task page > adds sample boxes, translation, tags, tips and navigation >
 
 exports[`translation > keeps the original text when the service fails 1`] = `
 "<div class="md">
-  <p data-original-html="Loose <b>bold</b> intro.">
+  <p>
     "Loose bold intro."
-  <p data-original-html="You are given all numbers <span class="math math-inline">1,2,\\ldots,n</span> except one.">
+  <p>
     "You are given all numbers "
     <span class="math math-inline">
       "1,2,\\\\ldots,n"
@@ -179,7 +179,7 @@ exports[`translation > keeps the original text when the service fails 1`] = `
   <h1 id="input">
     "Input"
   " "
-  <p data-original-html="The first line contains <code>n</code>.">
+  <p>
     "The first line contains "
     <code>
       "n"
@@ -188,7 +188,7 @@ exports[`translation > keeps the original text when the service fails 1`] = `
   <h1 id="example">
     "Example"
   " "
-  <p data-original-html="Input:" style="display: none">
+  <p style="display: none">
     "Input:"
   " "
   <div class="ext-pre-wrapper">
@@ -200,7 +200,7 @@ exports[`translation > keeps the original text when the service fails 1`] = `
     <pre style="background-color: transparent; border: medium; margin: 0px; padding: 12px">
       "5\\n2 3 1 5\\n"
   " "
-  <p data-original-html="Output:" style="display: none">
+  <p style="display: none">
     "Output:"
   " "
   <div class="ext-pre-wrapper">
@@ -212,7 +212,7 @@ exports[`translation > keeps the original text when the service fails 1`] = `
     <pre style="background-color: transparent; border: medium; margin: 0px; padding: 12px">
       "4\\n"
   " "
-  <p data-original-html="Another block">
+  <p>
     "Another block"
   " "
   <div class="ext-pre-wrapper">
@@ -226,7 +226,7 @@ exports[`translation > keeps the original text when the service fails 1`] = `
 `;
 
 exports[`translation > puts protected parts wherever the translation moved their placeholders 1`] = `
-"<p data-original-html="<span class="math">a</span> and <code>b</code>">
+"<p>
   <code>
     "b"
   " then "
@@ -283,15 +283,15 @@ exports[`translation > translates the statement while keeping formulas and code 
 exports[`translation > translates the statement while keeping formulas and code > translated 1`] = `
 "<div class="content">
   <ul class="task-constraints">
-    <li data-original-html="<b>Time limit:</b> 1.00 s">
+    <li>
       "[vi] Time limit: 1.00 s"
-    <li data-original-html="<b>Memory limit:</b> 512 MB">
+    <li>
       "[vi] Memory limit: 512 MB"
   " "
   <div class="md">
-    <p data-original-html="Loose <b>bold</b> intro.">
+    <p>
       "[vi] Loose bold intro."
-    <p data-original-html="You are given all numbers <span class="math math-inline">1,2,\\ldots,n</span> except one.">
+    <p>
       "[vi] You are given all numbers "
       <span class="math math-inline">
         "1,2,\\\\ldots,n"
@@ -300,7 +300,7 @@ exports[`translation > translates the statement while keeping formulas and code 
     <h1 id="input">
       "Input"
     " "
-    <p data-original-html="The first line contains <code>n</code>.">
+    <p>
       "[vi] The first line contains "
       <code>
         "n"
@@ -309,7 +309,7 @@ exports[`translation > translates the statement while keeping formulas and code 
     <h1 id="example">
       "Example"
     " "
-    <p data-original-html="Input:" style="display: none">
+    <p style="display: none">
       "[vi] Input:"
     " "
     <div class="ext-pre-wrapper">
@@ -321,7 +321,7 @@ exports[`translation > translates the statement while keeping formulas and code 
       <pre style="background-color: transparent; border: medium; margin: 0px; padding: 12px">
         "5\\n2 3 1 5\\n"
     " "
-    <p data-original-html="Output:" style="display: none">
+    <p style="display: none">
       "[vi] Output:"
     " "
     <div class="ext-pre-wrapper">
@@ -333,7 +333,7 @@ exports[`translation > translates the statement while keeping formulas and code 
       <pre style="background-color: transparent; border: medium; margin: 0px; padding: 12px">
         "4\\n"
     " "
-    <p data-original-html="Another block">
+    <p>
       "[vi] Another block"
     " "
     <div class="ext-pre-wrapper">

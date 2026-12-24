@@ -56,13 +56,21 @@ describe("translateStatement", () => {
         expect(upper.mock.calls).toEqual([["keep"]]);
     });
 
-    it("works from the original markup when run again", async () => {
+    it("works from the original content when run again", async () => {
         usePage('<div class="content"><p>word</p></div>');
         await translateStatement(document, async (text) => `[vi] ${text}`);
         await translateStatement(document, async (text) => `[fr] ${text}`);
 
         expect(document.querySelector("p").textContent).toBe("[fr] word");
-        expect(document.querySelector("p").dataset.originalHtml).toBe("word");
+    });
+
+    it("never turns attribute text found on the page into markup", async () => {
+        const planted = "&lt;code&gt;&lt;img src=x onerror=alert(1)&gt;&lt;/code&gt;";
+        usePage(`<div class="content"><p data-original-html="${planted}">safe</p></div>`);
+        await translateStatement(document, upper);
+
+        expect(document.querySelector("img")).toBeNull();
+        expect(document.querySelector("p").textContent).toBe("SAFE");
     });
 });
 
