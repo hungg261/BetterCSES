@@ -1,0 +1,3 @@
+# Generated from src/ by `npm run build`: LF everywhere, so that rebuilding on Windows leaves no
+# phantom changes, and collapsed in GitHub diffs.
+js/*.js text eol=lf linguist-generated=true

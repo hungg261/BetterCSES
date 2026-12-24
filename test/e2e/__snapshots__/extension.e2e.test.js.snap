@@ -1,0 +1,880 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`extension loaded in Chrome > copies a submission from a result page > clipboard 1`] = `
+"#include <iostream>
+int main() {}
+"
+`;
+
+exports[`extension loaded in Chrome > copies a submission from a result page > result 1`] = `
+"<div class="content">
+  " "
+  <h3>
+    "Submission details"
+  " "
+  <ul class="nav" style="margin-bottom: 10px">
+    <li>
+      <a href="#">
+        "Share code"
+    <li style="cursor: pointer">
+      " "
+      <a>
+        "Copy to clipboard"
+      " "
+  <pre class="prettyprint">
+    "#include <iostream>\\nint main() {}\\n"
+  " ""
+`;
+
+exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips and translation > clipboard 1`] = `
+"5
+2 3 1 5
+"
+`;
+
+exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips and translation > initial 1`] = `
+"<body class="with-sidebar norm-width">
+  <div class="skeleton">
+    <div class="navigation">
+      <div class="title-block">
+        " "
+        <h3>
+          <a href="/problemset/list/">
+            "CSES Problem Set"
+        <h1>
+          "Missing Number"
+        " "
+        <ul class="nav">
+          <li>
+            <a class="current" href="/problemset/task/1083/">
+              "Task"
+          <li>
+            <a href="/problemset/submit/1083/">
+              "Submit"
+        " "
+    <div class="content-wrapper">
+      <div class="content">
+        <ul class="task-constraints">
+          <li>
+            <b>
+              "Time limit:"
+            " 1.00 s"
+          <li>
+            <b>
+              "Memory limit:"
+            " 512 MB"
+        " "
+        <div class="md">
+          "Loose "
+          <b>
+            "bold"
+          " intro."
+          <p>
+            "You are given all numbers "
+            <span class="math math-inline">
+              "1,2,\\\\ldots,n"
+            " except one."
+          " "
+          <h1 id="input">
+            "Input"
+          " "
+          <p>
+            "The first line contains "
+            <code>
+              "n"
+            "."
+          " "
+          <h1 id="example">
+            "Example"
+          " "
+          <p style="display: none">
+            "Input:"
+          " "
+          <div class="ext-pre-wrapper">
+            <div class="ext-pre-header">
+              <span>
+                "Input"
+              <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+                "Copy"
+            <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
+              "5\\n2 3 1 5\\n"
+          " "
+          <p style="display: none">
+            "Output:"
+          " "
+          <div class="ext-pre-wrapper">
+            <div class="ext-pre-header">
+              <span>
+                "Output"
+              <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+                "Copy"
+            <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
+              "4\\n"
+          " "
+          <p>
+            "Another block"
+          " "
+          <div class="ext-pre-wrapper">
+            <div class="ext-pre-header">
+              <span>
+                "Data"
+              <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+                "Copy"
+            <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
+              "raw data"
+      <div class="nav sidebar">
+        <h4>
+          "Introductory Problems"
+        <a href="/problemset/task/1068">
+          "Weird Algorithm"
+          <span class="task-score icon ">
+        <a class="current" href="/problemset/task/1083">
+          "Missing Number"
+          <span class="task-score icon ">
+        <a href="/problemset/task/1069">
+          "Repetitions"
+          <span class="task-score icon ">
+        <hr>
+        <h4>
+          "Your submissions"
+        <div id="translate-container">
+          <hr>
+          <h4 style="margin: 0.1em 0px 0.5em">
+            "Translate (Beta)"
+          <select prop:value="en" style="margin-bottom: 10px; padding: 4px; width: 100%">
+            <option value="en">
+              "Original (English)"
+            <option value="vi">
+              "Tiếng Việt (Vietnamese)"
+            <option value="zh-CN">
+              "中文 (Chinese)"
+            <option value="fr">
+              "Français (French)"
+            <option value="ru">
+              "Русский (Russian)"
+        <div>
+          <hr>
+          <h4 style="margin: 0.1em 0px 0.5em">
+            "Tags"
+          <details>
+            <summary style="cursor: pointer">
+              "Show Tags"
+            <ul style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0px">
+              <li style="background-color: rgb(243, 244, 246); border-radius: 4px; border: 1px solid rgb(209, 213, 219); color: rgb(214, 51, 132); font-size: 0.9em; list-style: none; padding: 2px 6px">
+                "implementation"
+              <li style="background-color: rgb(243, 244, 246); border-radius: 4px; border: 1px solid rgb(209, 213, 219); color: rgb(214, 51, 132); font-size: 0.9em; list-style: none; padding: 2px 6px">
+                "math"
+        <div>
+          <hr>
+          <h4 style="margin: 0.6em 0px 0.5em">
+            "Tips"
+          <details>
+            <summary style="cursor: pointer">
+              "Show Tips"
+            <ul style="margin-top: 8px">
+              <li>
+                "Use the sum formula."
+              <li>
+                "Use <long long>."
+  <button style="background-color: rgb(233, 236, 239); border-radius: 0px; border: 1px solid rgb(0, 0, 0); bottom: 30px; box-sizing: border-box; color: rgb(0, 0, 0); cursor: pointer; display: none; font-size: 20px; font-weight: bold; height: 40px; line-height: 38px; padding: 0px; position: fixed; right: 30px; text-align: center; transition: opacity 0.3s ease-in-out; width: 40px; z-index: 10000" title="Back to Top">
+    "↑"
+  <div style="bottom: 80px; display: flex; gap: 5px; opacity: 0; pointer-events: none; position: fixed; right: 30px; transition: opacity 0.3s ease-in-out; z-index: 10000">
+    <button style="background-color: rgb(233, 236, 239); border-radius: 0px; border: 1px solid rgb(0, 0, 0); box-sizing: border-box; color: rgb(0, 0, 0); cursor: pointer; font-size: 20px; height: 40px; line-height: 38px; padding: 0px; text-align: center; width: 40px" title="Previous Problem">
+      "◀"
+    <button style="background-color: rgb(233, 236, 239); border-radius: 0px; border: 1px solid rgb(0, 0, 0); box-sizing: border-box; color: rgb(0, 0, 0); cursor: pointer; font-size: 20px; height: 40px; line-height: 38px; padding: 0px; text-align: center; width: 40px" title="Next Problem">
+      "▶""
+`;
+
+exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips and translation > requests 1`] = `
+[
+  "GET https://cses.fi/problemset/task/1083",
+  "GET https://raw.githubusercontent.com/hungg261/BetterCSES/refs/heads/master/database/tags.json",
+  "GET https://raw.githubusercontent.com/hungg261/BetterCSES/refs/heads/master/database/tips.json",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=Time%20limit%3A%201.00%20s",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=Memory%20limit%3A%20512%20MB",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=Loose%20bold%20intro.",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=You%20are%20given%20all%20numbers%20%20MTH0XXX%20%20except%20one.",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=The%20first%20line%20contains%20%20MTH0XXX%20.",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=Input%3A",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=Output%3A",
+  "GET https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=Another%20block",
+]
+`;
+
+exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips and translation > translated 1`] = `
+"<div class="content">
+  <ul class="task-constraints">
+    <li>
+      "[vi] Time limit: 1.00 s"
+    <li>
+      "[vi] Memory limit: 512 MB"
+  " "
+  <div class="md">
+    <p>
+      "[vi] Loose bold intro."
+    <p>
+      "[vi] You are given all numbers "
+      <span class="math math-inline">
+        "1,2,\\\\ldots,n"
+      " except one."
+    " "
+    <h1 id="input">
+      "Input"
+    " "
+    <p>
+      "[vi] The first line contains "
+      <code>
+        "n"
+      " ."
+    " "
+    <h1 id="example">
+      "Example"
+    " "
+    <p style="display: none">
+      "[vi] Input:"
+    " "
+    <div class="ext-pre-wrapper">
+      <div class="ext-pre-header">
+        <span>
+          "Input"
+        <button prop:focused style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+          "Copied!"
+      <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
+        "5\\n2 3 1 5\\n"
+    " "
+    <p style="display: none">
+      "[vi] Output:"
+    " "
+    <div class="ext-pre-wrapper">
+      <div class="ext-pre-header">
+        <span>
+          "Output"
+        <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+          "Copy"
+      <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
+        "4\\n"
+    " "
+    <p>
+      "[vi] Another block"
+    " "
+    <div class="ext-pre-wrapper">
+      <div class="ext-pre-header">
+        <span>
+          "Data"
+        <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+          "Copy"
+      <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
+        "raw data""
+`;
+
+exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > flattened by solvers 1`] = `
+"<div class="content">
+  " "
+  <details class="ext-container ext-dashboard" open="">
+    <summary class="ext-summary">
+      "Dashboard & Settings"
+    <div class="ext-dashboard-content">
+      <p class="ext-stats-line">
+        "Total: "
+        <strong>
+          "7"
+        " | Solved: "
+        <strong class="ext-stat-solved">
+          "2"
+        " | Untouched: "
+        <strong>
+          "3"
+        " | Unsolved: "
+        <strong class="ext-stat-unsolved">
+          "2"
+      <details class="ext-unsolved">
+        <summary>
+          "Show unsolved problems (2)"
+        <ul class="ext-unsolved-list">
+          <li>
+            <a href="https://cses.fi/problemset/task/1083">
+              "Missing Number"
+          <li>
+            <a href="https://cses.fi/problemset/task/1094">
+              "Increasing Array"
+      <details class="ext-tag-browser">
+        <summary>
+          "Browse problems by tag"
+        <div class="ext-tag-settings">
+          <label class="ext-tag-exclude">
+            <input type="checkbox">
+            "Exclude solved problems"
+        <div class="ext-tag-controls">
+          <div aria-label="Filter problems by tags" class="ext-tag-filter" role="group">
+          <button class="ext-tag-random" hidden="" type="button">
+            "Clear tags"
+          <button class="ext-tag-random" disabled="" type="button">
+            "Random problem"
+        <p class="ext-tag-result-count">
+          "Open this section to load tags."
+        <ul class="task-list ext-tag-results">
+      <div class="ext-dashboard-settings">
+        <label class="ext-setting-toggle">
+          <input prop:checked prop:focused type="checkbox">
+          "Flatten problem list"
+      <div class="ext-flat-container" style="display: block">
+        <select class="ext-flat-sort" prop:value="solvers">
+          <option value="default">
+            "Sort: Default"
+          <option value="solvers">
+            "Sort: Solvers"
+          <option value="acRate">
+            "Sort: AC Rate"
+        <ul class="task-list">
+          <li class="task">
+            <a href="/problemset/task/9999">
+              "No Tags Yet"
+              <span class="ext-badge">
+                "Sorting and Searching"
+            <span class="detail">
+              "5,000 / 5,100"
+            " "
+            <span class="task-score icon ">
+          <li class="task">
+            <a href="/problemset/task/1621">
+              "Distinct Numbers"
+              <span class="ext-badge">
+                "Sorting and Searching"
+            <span class="detail">
+              "1,000 / 1,001"
+            " "
+            <span class="task-score icon full">
+          <li class="task">
+            <a href="/problemset/task/1084">
+              "Apartments"
+              <span class="ext-badge">
+                "Sorting and Searching"
+            <span class="detail">
+              "900 / 2,000"
+            " "
+            <span class="task-score icon ">
+          <li class="task">
+            <a href="/problemset/task/1083">
+              "Missing Number"
+              <span class="ext-badge">
+                "Introductory Problems"
+            <span class="detail">
+              "300 / 600"
+            " "
+            <span class="task-score icon zero">
+          <li class="task">
+            <a href="/problemset/task/1069">
+              "Repetitions"
+              <span class="ext-badge">
+                "Introductory Problems"
+            <span class="detail">
+              "200 / 210"
+            " "
+            <span class="task-score icon ">
+          <li class="task">
+            <a href="/problemset/task/1068">
+              "Weird Algorithm"
+              <span class="ext-badge">
+                "Introductory Problems"
+            <span class="detail">
+              "100 / 400"
+            " "
+            <span class="task-score icon full">
+          <li class="task">
+            <a href="/problemset/task/1094">
+              "Increasing Array"
+              <span class="ext-badge">
+                "Introductory Problems"
+            <span class="detail">
+              "50 / 100"
+            " "
+            <span class="task-score icon partial">
+  <details class="ext-container ext-toc" style="display: none">
+    <summary class="ext-summary">
+      "Table of Contents"
+    <ul class="ext-toc-list">
+      <li>
+        <a href="#topic-1">
+          "Introductory Problems"
+      <li>
+        <a href="#topic-2">
+          "Sorting and Searching"
+  <h2>
+    "General"
+  <ul class="task-list" style="display: none">
+    <li class="text">
+      <a href="/problemset/text/2433">
+        "Introduction"
+  <h2 id="topic-1" style="display: none">
+    "Introductory Problems"
+    <select class="ext-topic-sort" prop:value="acRate" style="cursor: pointer; font-size: 0.6em; font-weight: normal; margin-left:10px; vertical-align: middle">
+      " "
+      <option value="default">
+        "Sort: Default"
+      " "
+      <option value="solvers">
+        "Sort: Solvers"
+      " "
+      <option value="acRate">
+        "Sort: AC Rate"
+      " "
+  <div class="ext-topic-stats" style="display: none">
+    "Solved: 1/4"
+  <ul class="task-list" style="display: none">
+    <li class="task">
+      <a href="/problemset/task/1069">
+        "Repetitions"
+      <span class="detail">
+        "200 / 210"
+      " "
+      <span class="task-score icon ">
+    <li class="task">
+      <a href="/problemset/task/1083">
+        "Missing Number"
+      <span class="detail">
+        "300 / 600"
+      " "
+      <span class="task-score icon zero">
+    <li class="task">
+      <a href="/problemset/task/1094">
+        "Increasing Array"
+      <span class="detail">
+        "50 / 100"
+      " "
+      <span class="task-score icon partial">
+    <li class="task">
+      <a href="/problemset/task/1068">
+        "Weird Algorithm"
+      <span class="detail">
+        "100 / 400"
+      " "
+      <span class="task-score icon full">
+  <h2 id="topic-2" style="display: none">
+    "Sorting and Searching"
+    <select class="ext-topic-sort" prop:value="default" style="cursor: pointer; font-size: 0.6em; font-weight: normal; margin-left:10px; vertical-align: middle">
+      " "
+      <option value="default">
+        "Sort: Default"
+      " "
+      <option value="solvers">
+        "Sort: Solvers"
+      " "
+      <option value="acRate">
+        "Sort: AC Rate"
+      " "
+  <div class="ext-topic-stats" style="display: none">
+    "Solved: 1/3"
+  <ul class="task-list" style="display: none">
+    <li class="task">
+      <a href="/problemset/task/1621">
+        "Distinct Numbers"
+      <span class="detail">
+        "1,000 / 1,001"
+      " "
+      <span class="task-score icon full">
+    <li class="task">
+      <a href="/problemset/task/1084">
+        "Apartments"
+      <span class="detail">
+        "900 / 2,000"
+      " "
+      <span class="task-score icon ">
+    <li class="task">
+      <a href="/problemset/task/9999">
+        "No Tags Yet"
+      <span class="detail">
+        "5,000 / 5,100"
+      " "
+      <span class="task-score icon ">
+  " "
+  <table>
+  " ""
+`;
+
+exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > initial 1`] = `
+"<body class="with-sidebar norm-width">
+  <div class="skeleton">
+    <div class="navigation">
+      <div class="title-block">
+        <h1>
+          "CSES Problem Set"
+        " "
+        <ul class="nav">
+          <li>
+            <a href="/problemset/list">
+              "Tasks"
+          <li>
+            <a href="/problemset/stats">
+              "Statistics"
+    " "
+    <div class="content-wrapper">
+      <div class="content">
+        " "
+        <details class="ext-container ext-dashboard" open="">
+          <summary class="ext-summary">
+            "Dashboard & Settings"
+          <div class="ext-dashboard-content">
+            <p class="ext-stats-line">
+              "Total: "
+              <strong>
+                "7"
+              " | Solved: "
+              <strong class="ext-stat-solved">
+                "2"
+              " | Untouched: "
+              <strong>
+                "3"
+              " | Unsolved: "
+              <strong class="ext-stat-unsolved">
+                "2"
+            <details class="ext-unsolved">
+              <summary>
+                "Show unsolved problems (2)"
+              <ul class="ext-unsolved-list">
+                <li>
+                  <a href="https://cses.fi/problemset/task/1083">
+                    "Missing Number"
+                <li>
+                  <a href="https://cses.fi/problemset/task/1094">
+                    "Increasing Array"
+            <details class="ext-tag-browser">
+              <summary>
+                "Browse problems by tag"
+              <div class="ext-tag-settings">
+                <label class="ext-tag-exclude">
+                  <input type="checkbox">
+                  "Exclude solved problems"
+              <div class="ext-tag-controls">
+                <div aria-label="Filter problems by tags" class="ext-tag-filter" role="group">
+                <button class="ext-tag-random" hidden="" type="button">
+                  "Clear tags"
+                <button class="ext-tag-random" disabled="" type="button">
+                  "Random problem"
+              <p class="ext-tag-result-count">
+                "Open this section to load tags."
+              <ul class="task-list ext-tag-results">
+            <div class="ext-dashboard-settings">
+              <label class="ext-setting-toggle">
+                <input type="checkbox">
+                "Flatten problem list"
+            <div class="ext-flat-container" style="display: none">
+              <select class="ext-flat-sort" prop:value="default">
+                <option value="default">
+                  "Sort: Default"
+                <option value="solvers">
+                  "Sort: Solvers"
+                <option value="acRate">
+                  "Sort: AC Rate"
+              <ul class="task-list">
+        <details class="ext-container ext-toc">
+          <summary class="ext-summary">
+            "Table of Contents"
+          <ul class="ext-toc-list">
+            <li>
+              <a href="#topic-1">
+                "Introductory Problems"
+            <li>
+              <a href="#topic-2">
+                "Sorting and Searching"
+        <h2>
+          "General"
+        <ul class="task-list">
+          <li class="text">
+            <a href="/problemset/text/2433">
+              "Introduction"
+        <h2 id="topic-1">
+          "Introductory Problems"
+          <select class="ext-topic-sort" prop:value="default" style="cursor: pointer; font-size: 0.6em; font-weight: normal; margin-left:10px; vertical-align: middle">
+            " "
+            <option value="default">
+              "Sort: Default"
+            " "
+            <option value="solvers">
+              "Sort: Solvers"
+            " "
+            <option value="acRate">
+              "Sort: AC Rate"
+            " "
+        <div class="ext-topic-stats">
+          "Solved: 1/4"
+        <ul class="task-list">
+          <li class="task">
+            <a href="/problemset/task/1068">
+              "Weird Algorithm"
+            <span class="detail">
+              "100 / 400"
+            " "
+            <span class="task-score icon full">
+          <li class="task">
+            <a href="/problemset/task/1083">
+              "Missing Number"
+            <span class="detail">
+              "300 / 600"
+            " "
+            <span class="task-score icon zero">
+          <li class="task">
+            <a href="/problemset/task/1069">
+              "Repetitions"
+            <span class="detail">
+              "200 / 210"
+            " "
+            <span class="task-score icon ">
+          <li class="task">
+            <a href="/problemset/task/1094">
+              "Increasing Array"
+            <span class="detail">
+              "50 / 100"
+            " "
+            <span class="task-score icon partial">
+        <h2 id="topic-2">
+          "Sorting and Searching"
+          <select class="ext-topic-sort" prop:value="default" style="cursor: pointer; font-size: 0.6em; font-weight: normal; margin-left:10px; vertical-align: middle">
+            " "
+            <option value="default">
+              "Sort: Default"
+            " "
+            <option value="solvers">
+              "Sort: Solvers"
+            " "
+            <option value="acRate">
+              "Sort: AC Rate"
+            " "
+        <div class="ext-topic-stats">
+          "Solved: 1/3"
+        <ul class="task-list">
+          <li class="task">
+            <a href="/problemset/task/1621">
+              "Distinct Numbers"
+            <span class="detail">
+              "1,000 / 1,001"
+            " "
+            <span class="task-score icon full">
+          <li class="task">
+            <a href="/problemset/task/1084">
+              "Apartments"
+            <span class="detail">
+              "900 / 2,000"
+            " "
+            <span class="task-score icon ">
+          <li class="task">
+            <a href="/problemset/task/9999">
+              "No Tags Yet"
+            <span class="detail">
+              "5,000 / 5,100"
+            " "
+            <span class="task-score icon ">
+        " "
+        <table>
+        " "
+  <button style="background-color: rgb(233, 236, 239); border-radius: 0px; border: 1px solid rgb(0, 0, 0); bottom: 30px; box-sizing: border-box; color: rgb(0, 0, 0); cursor: pointer; display: none; font-size: 20px; font-weight: bold; height: 40px; line-height: 38px; padding: 0px; position: fixed; right: 30px; text-align: center; transition: opacity 0.3s ease-in-out; width: 40px; z-index: 10000" title="Back to Top">
+    "↑""
+`;
+
+exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > math, solved excluded 1`] = `
+"<details class="ext-tag-browser" open="">
+  <summary>
+    "Browse problems by tag"
+  <div class="ext-tag-settings">
+    <label class="ext-tag-exclude">
+      <input prop:checked prop:focused type="checkbox">
+      "Exclude solved problems"
+  <div class="ext-tag-controls">
+    <div aria-label="Filter problems by tags" class="ext-tag-filter" role="group">
+      <label class="ext-tag-option">
+        <input type="checkbox" value="greedy">
+        "greedy"
+      <label class="ext-tag-option">
+        <input type="checkbox" value="implementation">
+        "implementation"
+      <label class="ext-tag-option">
+        <input prop:checked type="checkbox" value="math">
+        "math"
+      <label class="ext-tag-option">
+        <input type="checkbox" value="sortings">
+        "sortings"
+      <label class="ext-tag-option">
+        <input type="checkbox" value="strings">
+        "strings"
+      <label class="ext-tag-option">
+        <input type="checkbox" value="two pointers">
+        "two pointers"
+    <button class="ext-tag-random" type="button">
+      "Clear tags"
+    <button class="ext-tag-random" type="button">
+      "Random problem"
+  <p class="ext-tag-result-count">
+    "1 problem"
+  <ul class="task-list ext-tag-results">
+    <li class="task">
+      <a href="/problemset/task/1083">
+        "Missing Number"
+        <span class="ext-badge">
+          "implementation"
+        <span class="ext-badge">
+          "math"
+      <span class="detail">
+        "300 / 600"
+      " "
+      <span class="task-score icon zero">"
+`;
+
+exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > requests 1`] = `
+[
+  "GET https://cses.fi/problemset/",
+  "GET https://raw.githubusercontent.com/hungg261/BetterCSES/refs/heads/master/database/tags.json",
+]
+`;
+
+exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > styles 1`] = `
+[
+  ".ext-container { margin: 0 0 1.2em; padding: 0; color: inherit; } .ext-summary { cursor: pointer; color: inherit; font-size: 1.17em; font-weight: bold; outline: none; margin: .6em 0; } .ext-dashboard-content { padding-top: 2px; } .ext-stats-line { margin: 0 0 8px; line-height: 1.6; } .ext-stat-solved { color: #198754; } .ext-stat-unsolved { color: #dc3545; } .ext-dashboard-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; padding-top: 7px; border-top: 1px solid gray; } .ext-setting-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; } .ext-unsolved { margin: 7px 0; } .ext-unsolved > summary { cursor: pointer; color: #dc3545; } .ext-unsolved-list { columns: 2; column-gap: 32px; margin: 6px 0; padding-left: 24px; list-style: disc; } .ext-unsolved-list li { padding: 1px 0; break-inside: avoid; } .ext-unsolved-list a { color: #009; text-decoration: none; } .ext-unsolved-list a:hover { text-decoration: underline; } .ext-tag-browser { margin: 10px 0; } .ext-tag-browser > summary { cursor: pointer; } .ext-tag-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; } .ext-tag-filter { display: flex; flex-wrap: wrap; gap: 4px 12px; } .ext-tag-option { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; } .ext-tag-settings { margin: 8px 0 10px; padding: 6px 0; border-bottom: 1px solid gray; } .ext-tag-exclude { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: bold; } .ext-tag-random { font: inherit; font-size: .82em; padding: .15em .6em; cursor: pointer; } .ext-tag-result-count { margin: 6px 0; font-size: .85em; } .ext-tag-results { margin-top: 8px; } .ext-tag-results .task { display: flex; } .ext-flat-container { margin-top: 10px; } .ext-flat-sort { max-width: 100%; margin: 0 0 10px; } .ext-badge { display: inline-block; font-size: .72em; background: #eaeaea; padding: 2px 6px; border-radius: 0; margin-left: 8px; color: #333; vertical-align: middle; } .ext-topic-stats { font-size: .8em; color: #666; margin: -4px 0 10px; font-weight: normal; } .ext-topic-sort { margin-left: 10px; font-size: .68em; font-weight: 500; vertical-align: middle; cursor: pointer; } .ext-toc-list { columns: 2; column-gap: 30px; margin: 10px 0 0; padding: 0; list-style: none; } .ext-toc-list li { margin: 2px 0; break-inside: avoid; } .ext-toc-list a { color: #009; text-decoration: none; } .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; } .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; } .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; } body.dark .ext-container { color: #e0e0e0; } body.dark .ext-summary { color: inherit; } body.dark .ext-stat-solved { color: #4ade80; } body.dark .ext-stat-unsolved { color: #f87171; } body.dark .ext-dashboard-settings { border-top-color: #777; } body.dark .ext-unsolved > summary, body.dark .ext-unsolved-list a { color: #ff8a8a; } body.dark .ext-tag-results a { color: #8ab4f8; } body.dark .ext-badge { background-color: #333; color: #ccc; } body.dark .ext-topic-stats { color: #aaa; } body.dark .ext-toc-list a { color: #8ab4f8; } body.dark .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; } body.dark .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; } @media (max-width: 600px) { .ext-unsolved-list, .ext-toc-list { columns: 1; } .ext-topic-sort { display: block; margin: 7px 0 0; } }",
+]
+`;
+
+exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > topic by AC rate 1`] = `
+"<ul class="task-list">
+  <li class="task">
+    <a href="/problemset/task/1069">
+      "Repetitions"
+    <span class="detail">
+      "200 / 210"
+    " "
+    <span class="task-score icon ">
+  <li class="task">
+    <a href="/problemset/task/1083">
+      "Missing Number"
+    <span class="detail">
+      "300 / 600"
+    " "
+    <span class="task-score icon zero">
+  <li class="task">
+    <a href="/problemset/task/1094">
+      "Increasing Array"
+    <span class="detail">
+      "50 / 100"
+    " "
+    <span class="task-score icon partial">
+  <li class="task">
+    <a href="/problemset/task/1068">
+      "Weird Algorithm"
+    <span class="detail">
+      "100 / 400"
+    " "
+    <span class="task-score icon full">"
+`;
+
+exports[`extension loaded in Chrome > opens a problem from the popup > popup 1`] = `
+"<body>
+  " "
+  <div class="card">
+    " "
+    <header>
+      " "
+      <h1 class="title">
+        "BetterCSES"
+      " "
+    " "
+    <div class="search-container">
+      " "
+      <input autocomplete="off" autofocus="" id="problemInput" placeholder="ID, Name, or Link..." prop:focused prop:value="" type="text">
+      " "
+      <button id="searchBtn">
+        "Jump"
+      " "
+    " "
+    <div class="divider">
+    " "
+    <div class="footer">
+      " "
+      <div class="repo-info">
+        " "
+        <span class="label">
+          "Current Repo"
+        " "
+        <a class="link main" href="https://github.com/hungg261/BetterCSES" target="_blank">
+          "hungg261/BetterCSES"
+        " "
+      " "
+      <div class="source-info">
+        " "
+        <span>
+          "Forked from "
+          <a class="link" href="https://github.com/dada878/CSES-Helper" target="_blank">
+            "dada878/CSES-Helper"
+        " "
+      " "
+    " "
+  " "
+  <script src="js/popup.js">
+  " ""
+`;
+
+exports[`extension loaded in Chrome > remembers the chosen language and uploads pasted code > form 1`] = `
+"<form action="/course/send.php" enctype="multipart/form-data" method="post">
+  " "
+  <input name="csrf_token" type="hidden" value="token-123">
+  " "
+  <input name="task" type="hidden" value="1083">
+  " "
+  <p>
+    "File: "
+    <input name="file" type="file">
+  " "
+  <p>
+    "Language: "
+    <select id="lang" name="lang" prop:value="C++">
+      <option selected="" value="C++">
+        "C++"
+      <option value="Python3">
+        "Python3"
+  " "
+  <p>
+    "Option: "
+    <select id="option" name="option" prop:value="C++17">
+      <option selected="" value="C++17">
+        "C++17"
+      <option value="C++20">
+        "C++20"
+  " "
+  <textarea id="code" placeholder="Paste your code here..." prop:focused prop:value="" style="height: 300px; margin-bottom: 10px; width: 100%">
+  <input name="type" type="hidden" value="course">
+  " "
+  <input name="target" type="hidden" value="problemset">
+  " "
+  <input type="submit" value="Submit">
+  " ""
+`;
+
+exports[`extension loaded in Chrome > remembers the chosen language and uploads pasted code > multipart body 1`] = `
+"--boundary
+Content-Disposition: form-data; name="csrf_token"
+
+token-123
+--boundary
+Content-Disposition: form-data; name="task"
+
+1083
+--boundary
+Content-Disposition: form-data; name="lang"
+
+Python3
+--boundary
+Content-Disposition: form-data; name="option"
+
+C++20
+--boundary
+Content-Disposition: form-data; name="target"
+
+problemset
+--boundary
+Content-Disposition: form-data; name="type"
+
+course
+--boundary
+Content-Disposition: form-data; name="file"; filename="code.cpp"
+Content-Type: text/plain
+
+print(1)
+--boundary--
+"
+`;

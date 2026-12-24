@@ -1,0 +1,85 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`submit page > adds a focused code box inside the form 1`] = `
+"<form action="/course/send.php" enctype="multipart/form-data" method="post">
+  " "
+  <input name="csrf_token" type="hidden" value="token-123">
+  " "
+  <input name="task" type="hidden" value="1083">
+  " "
+  <p>
+    "File: "
+    <input name="file" type="file">
+  " "
+  <p>
+    "Language: "
+    <select id="lang" name="lang" prop:value="C++">
+      <option selected="" value="C++">
+        "C++"
+      <option value="Python3">
+        "Python3"
+  " "
+  <p>
+    "Option: "
+    <select id="option" name="option" prop:value="C++17">
+      <option selected="" value="C++17">
+        "C++17"
+      <option value="C++20">
+        "C++20"
+  " "
+  <textarea id="code" placeholder="Paste your code here..." prop:focused prop:value="" style="height: 300px; margin-bottom: 10px; width: 100%">
+  <input name="type" type="hidden" value="course">
+  " "
+  <input name="target" type="hidden" value="problemset">
+  " "
+  <input type="submit" value="Submit">
+  " ""
+`;
+
+exports[`submit page > uploads pasted code and follows the response 1`] = `
+[
+  [
+    "fetch",
+    "/course/send.php",
+    "POST",
+    [
+      [
+        "csrf_token",
+        "token-123",
+      ],
+      [
+        "task",
+        "1083",
+      ],
+      [
+        "lang",
+        "C++",
+      ],
+      [
+        "option",
+        "C++17",
+      ],
+      [
+        "target",
+        "problemset",
+      ],
+      [
+        "type",
+        "course",
+      ],
+      [
+        "file",
+        {
+          "name": "code.cpp",
+          "text": "int main() {}",
+          "type": "text/plain",
+        },
+      ],
+    ],
+  ],
+  [
+    "navigate",
+    "https://cses.fi/problemset/result/999/",
+  ],
+]
+`;
