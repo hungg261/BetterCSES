@@ -10,11 +10,11 @@
         "build": "node scripts/build.mjs",
         "lint": "eslint .",
         "typecheck": "tsc -p jsconfig.json",
-        "test": "vitest run --project unit --project component --project characterization",
-        "test:unit": "vitest run --project unit --project component",
-        "test:characterization": "vitest run --project characterization",
-        "test:e2e": "vitest run --project e2e",
-        "coverage": "vitest run --project unit --project component --coverage",
+        "test": "node scripts/vitest.mjs run --project unit --project component --project characterization",
+        "test:unit": "node scripts/vitest.mjs run --project unit --project component",
+        "test:characterization": "node scripts/vitest.mjs run --project characterization",
+        "test:e2e": "node scripts/vitest.mjs run --project e2e",
+        "coverage": "node scripts/vitest.mjs run --project unit --project component --coverage",
         "check": "node scripts/check.mjs"
     },
     "devDependencies": {
