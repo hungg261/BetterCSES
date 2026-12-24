@@ -1,3 +1,5 @@
+import { HIDING_RULES } from "./settings-classes.js";
+
 // CSES has no theme class. It switches by changing which of its two stylesheets is marked
 // "alternate", both when the server renders a page dark and when the visitor uses the toggle.
 export const DARK_MODE = ':root:has(#styles-dark:not([rel~="alternate"]))';
@@ -62,6 +64,21 @@ const STYLES = `
     .ext-quick-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
     .ext-quick-status { margin-top: 8px; }
     .ext-quick-error { color: #dc3545; }
+    .ext-settings { position: fixed; left: 30px; bottom: 80px; z-index: 10001; box-sizing: border-box; width: 290px; max-height: calc(100vh - 100px); overflow-y: auto; background-color: #fff; color: #000; border: 1px solid #000; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); font-size: 13px; line-height: 1.4; text-align: left; }
+    .ext-settings[hidden] { display: none; }
+    .ext-settings:focus { outline: none; }
+    .ext-settings-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid #000; font-weight: bold; }
+    .ext-settings .ext-settings-close { background: none; border: 0; box-shadow: none; color: inherit; padding: 0 4px; font-size: 14px; }
+    .ext-settings .ext-settings-close:focus-visible { outline: 2px solid #ff9b30; }
+    .ext-settings-group { padding: 5px 10px 7px; border-bottom: 1px solid #ddd; }
+    .ext-settings-title { font-weight: bold; margin-bottom: 2px; }
+    .ext-settings-row { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; }
+    .ext-settings-row input { margin: 0; }
+    .ext-settings-row select { margin-left: auto; font: inherit; }
+    .ext-settings-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; }
+    .ext-settings-hint { color: #666; font-size: 11px; }
+    .ext-settings .ext-settings-reset { font: inherit; padding: 1px 8px; }
+    ${HIDING_RULES}
     .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; }
     .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; }
     ${DARK_MODE} .ext-container { color: #e0e0e0; }
@@ -80,11 +97,17 @@ const STYLES = `
     ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
     ${DARK_MODE} .ext-quick-error { color: #ff8a8a; }
+    ${DARK_MODE} .ext-settings { background-color: #242424; color: #fff; border-color: gray; }
+    ${DARK_MODE} .ext-settings-head { border-bottom-color: gray; }
+    ${DARK_MODE} .ext-settings-group { border-bottom-color: #4d4d4d; }
+    ${DARK_MODE} .ext-settings-hint { color: #aaa; }
+    ${DARK_MODE} .ext-settings input[type="checkbox"] { color-scheme: dark; }
     ${DARK_MODE} .ext-quick-code { color-scheme: dark; }
     ${DARK_MODE} #translate-container select,
     ${DARK_MODE} .ext-topic-sort,
     ${DARK_MODE} .ext-flat-sort,
     ${DARK_MODE} .ext-quick-submit select,
+    ${DARK_MODE} .ext-settings select,
     ${DARK_MODE} select#lang,
     ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
     ${DARK_MODE} #translate-container select:disabled,
@@ -95,6 +118,12 @@ const STYLES = `
     ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
     ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
     ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
+    /* Below this width the page has no margin to spare, so the ⚙ button takes less of it. */
+    @media (max-width: 1080px) {
+        .ext-settings-button { width: 30px !important; height: 30px !important; line-height: 28px !important; font-size: 16px !important; left: 8px !important; bottom: 8px !important; opacity: 0.65; }
+        .ext-settings-button:hover, .ext-settings-button:focus-visible { opacity: 1; }
+        .ext-settings { left: 8px; bottom: 46px; max-height: calc(100vh - 54px); }
+    }
     @media (max-width: 600px) {
         .ext-unsolved-list, .ext-toc-list { columns: 1; }
         .ext-topic-sort { display: block; margin: 7px 0 0; }

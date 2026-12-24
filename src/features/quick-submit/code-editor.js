@@ -21,8 +21,9 @@ const replaceRange = (document, textarea, start, end, text) => {
  *
  * @param {Document} document
  * @param {HTMLTextAreaElement} textarea
+ * @param {() => string} getPreference what Tab should type, asked on every press
  */
-export const enableTabIndent = (document, textarea) => {
+export const enableTabIndent = (document, textarea, getPreference) => {
     textarea.addEventListener("keydown", (event) => {
         if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
         event.preventDefault();
@@ -30,7 +31,8 @@ export const enableTabIndent = (document, textarea) => {
         const { start, end, text, selection } = indentation(
             textarea.value,
             textarea.selectionStart,
-            textarea.selectionEnd
+            textarea.selectionEnd,
+            getPreference()
         );
         replaceRange(document, textarea, start, end, text);
         textarea.setSelectionRange(...selection);

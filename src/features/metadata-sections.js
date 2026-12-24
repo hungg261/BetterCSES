@@ -40,16 +40,17 @@ const createList = (document, items, listStyle, itemStyle = {}, itemClass = "") 
  * @param {object} section
  * @param {string} section.title
  * @param {string} section.titleMargin
+ * @param {string} section.className
  * @param {(problemId: string) => Promise<string[]>} section.load
  * @param {(items: string[]) => HTMLElement} section.render
  */
-const addSection = async ({ document, pathname }, { title, titleMargin, load, render }) => {
+const addSection = async ({ document, pathname }, { title, titleMargin, className, load, render }) => {
     const sidebar = queryElement(document, ".nav.sidebar");
     const problemId = getProblemId(pathname);
     if (!sidebar || !problemId) return;
 
     const items = await load(problemId);
-    const details = appendSidebarSection(document, sidebar, { title, titleMargin });
+    const details = appendSidebarSection(document, sidebar, { title, titleMargin, className });
     details.appendChild(items.length === 0 ? createElement(document, "p", { text: `No ${title}` }) : render(items));
 };
 
@@ -58,6 +59,7 @@ export const addTagsSection = (deps) =>
     addSection(deps, {
         title: "Tags",
         titleMargin: "0.1em 0 0.5em 0",
+        className: "ext-tags",
         load: deps.metadata.getTags,
         render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE, "ext-tag-pill"),
     });
@@ -67,6 +69,7 @@ export const addTipsSection = (deps) =>
     addSection(deps, {
         title: "Tips",
         titleMargin: "0.6em 0 0.5em 0",
+        className: "ext-tips",
         load: deps.metadata.getTips,
         render: (tips) => createList(deps.document, tips, { marginTop: "8px" }),
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isQuickSubmitShortcut, isSubmitShortcut } from "../../../src/core/shortcuts.js";
+import { isQuickSubmitShortcut, isSettingsShortcut, isSubmitShortcut } from "../../../src/core/shortcuts.js";
 
 const press = (keys) => ({ altKey: false, ctrlKey: false, metaKey: false, shiftKey: false, key: "", code: "", ...keys });
 
@@ -36,5 +36,27 @@ describe("quick submit shortcut", () => {
         ["another Alt combination", { altKey: true, key: "w", code: "KeyW" }],
     ])("rejects %s", (_name, keys) => {
         expect(isQuickSubmitShortcut(press(keys))).toBe(false);
+    });
+});
+
+describe("settings shortcut", () => {
+    it.each([
+        ["Alt+,", { key: ",", code: "Comma" }],
+        ["Alt+, where the comma is on another key", { key: ",", code: "KeyM" }],
+        ["Option+, on a Mac, which types a symbol", { key: "≤", code: "Comma" }],
+        ["Alt+, on a Russian layout", { key: "б", code: "Comma" }],
+    ])("accepts %s", (_name, keys) => {
+        expect(isSettingsShortcut(press({ altKey: true, ...keys }))).toBe(true);
+    });
+
+    it.each([
+        ["a comma alone", { key: ",", code: "Comma" }],
+        ["AltGr+, which Windows reports with Ctrl", { key: ",", code: "Comma", altKey: true, ctrlKey: true }],
+        ["Alt+Shift+,", { key: "<", code: "Comma", altKey: true, shiftKey: true }],
+        ["Alt+Meta+,", { key: ",", code: "Comma", altKey: true, metaKey: true }],
+        ["the comma's key when it types a semicolon", { key: ";", code: "Comma", altKey: true }],
+        ["Alt+.", { key: ".", code: "Period", altKey: true }],
+    ])("refuses %s", (_name, keys) => {
+        expect(isSettingsShortcut(press(keys))).toBe(false);
     });
 });

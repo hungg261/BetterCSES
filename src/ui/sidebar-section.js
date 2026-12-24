@@ -5,9 +5,9 @@ import { createElement } from "./dom.js";
  *
  * @param {Document} document
  * @param {Element} sidebar
- * @param {{ title: string, titleMargin: string }} options
+ * @param {{ title: string, titleMargin: string, className?: string }} options
  */
-export const appendSidebarSection = (document, sidebar, { title, titleMargin }) => {
+export const appendSidebarSection = (document, sidebar, { title, titleMargin, className }) => {
     const heading = createElement(document, "h4", { text: title });
     heading.style.margin = titleMargin;
     const summary = createElement(document, "summary", { text: `Show ${title}` });
@@ -15,7 +15,7 @@ export const appendSidebarSection = (document, sidebar, { title, titleMargin }) 
     const details = createElement(document, "details");
     details.appendChild(summary);
 
-    const container = createElement(document, "div");
+    const container = createElement(document, "div", { className });
     container.append(createElement(document, "hr"), heading, details);
     sidebar.appendChild(container);
     return details;

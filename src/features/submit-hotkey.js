@@ -4,11 +4,11 @@ import { queryElement } from "../ui/dom.js";
 /**
  * Ctrl/Cmd+Enter submits the form on the page, or opens the submit page.
  *
- * @param {Pick<import("../types").Services, "window" | "document" | "navigate">} deps
+ * @param {Pick<import("../types").Services, "window" | "document" | "navigate" | "settings">} deps
  */
-export const addSubmitHotkey = ({ window, document, navigate }) => {
+export const addSubmitHotkey = ({ window, document, navigate, settings }) => {
     window.addEventListener("keydown", (event) => {
-        if (!isSubmitShortcut(event)) return;
+        if (!settings.get().submitShortcut || !isSubmitShortcut(event)) return;
 
         const submitButton = queryElement(document, 'input[type="submit"], button[type="submit"]');
         if (submitButton) {

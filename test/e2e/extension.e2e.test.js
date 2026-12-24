@@ -394,12 +394,115 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
             return found;
         };
 
+        // Opened last: a press anywhere else closes it.
+        await page.click(".ext-settings-button");
+        await page.waitForSelector(".ext-settings:not([hidden])");
+
         expect(await unreadable()).toEqual([]);
         await switchTheme(page, "dark");
         expect(await unreadable()).toEqual([]);
         expect(await page.evaluate(findLightSurfaces)).toEqual([]);
         await switchTheme(page, "light");
         expect(await unreadable()).toEqual([]);
+    });
+
+    /** The browser profile is shared by the tests, so settings must not outlive the one that made them. */
+    const forgetSettings = async () => {
+        const popup = await browser.newPage();
+        await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+        await popup.evaluate(() => chrome.storage.local.remove("settings"));
+        await popup.close();
+    };
+    const altComma = async (page) => {
+        await page.keyboard.down("Alt");
+        await page.keyboard.press(",");
+        await page.keyboard.up("Alt");
+    };
+    const displayed = (page, selector) =>
+        page.$$eval(selector, (elements) => elements.filter((el) => getComputedStyle(el).display !== "none").length);
+
+    it("applies the settings at once and keeps them for the next page", async () => {
+        try {
+            const { page, requests, errors } = await visit("https://cses.fi/problemset/task/1083");
+            await page.waitForSelector(".ext-quick-submit");
+            await page.waitForFunction(() => document.querySelectorAll(".nav.sidebar details").length === 2);
+            const parts = ".ext-quick-submit, .ext-tags, .ext-tips, #translate-container, .ext-problem-navigation";
+            expect(await displayed(page, parts)).toBe(5);
+
+            await altComma(page);
+            await page.waitForSelector(".ext-settings:not([hidden])");
+            for (const key of ["quickSubmit", "tags", "tips", "translation", "problemNavigation"]) {
+                await page.click(`[data-setting="${key}"]`);
+            }
+            expect(await displayed(page, parts)).toBe(0);
+            await page.keyboard.press("Escape");
+            expect(await displayed(page, ".ext-settings")).toBe(0);
+
+            const before = requests.length;
+            await page.reload({ waitUntil: "load" });
+            await page.waitForFunction(() => document.querySelectorAll(".nav.sidebar details").length === 2);
+            expect(await displayed(page, parts)).toBe(0);
+            expect(await page.$(".ext-quick-submit")).toBeNull();
+            expect(requests.slice(before).filter((request) => request.includes("/submit/"))).toEqual([]);
+
+            await page.click(".ext-settings-button");
+            await page.waitForSelector(".ext-settings:not([hidden])");
+            await page.click(".ext-settings-reset");
+            await page.waitForSelector(".ext-quick-submit");
+            expect(await displayed(page, parts)).toBe(5);
+            expect(errors).toEqual([]);
+        } finally {
+            await forgetSettings();
+        }
+    });
+
+    it("translates every task once a language is chosen, until the original is asked for", async () => {
+        try {
+            const { page, errors } = await visit("https://cses.fi/problemset/task/1083");
+            const translated = () =>
+                page.waitForFunction(() => {
+                    const select = document.querySelector("#translate-container select");
+                    return select && !select.disabled && select.value === "vi" &&
+                        document.querySelector(".content .md p").textContent.includes("[vi]");
+                });
+            await page.waitForSelector(".ext-settings-button");
+            await page.click(".ext-settings-button");
+            await page.select('[data-setting="translateTo"]', "vi");
+            await translated();
+
+            await page.goto("https://cses.fi/problemset/task/1069", { waitUntil: "load" });
+            await translated();
+
+            await Promise.all([page.waitForNavigation(), page.select("#translate-container select", "en")]);
+            await page.waitForSelector("#translate-container select");
+            await sleep(500);
+            expect(await valueOf(page, "#translate-container select")).toBe("en");
+            expect(await page.$eval(".content .md", (statement) => statement.textContent)).not.toContain("[vi]");
+
+            await page.reload({ waitUntil: "load" });
+            await translated();
+            expect(errors).toEqual([]);
+        } finally {
+            await forgetSettings();
+        }
+    });
+
+    it("keeps the problem list the way it was left", async () => {
+        try {
+            const { page, errors } = await visit("https://cses.fi/problemset/");
+            await page.waitForSelector(".ext-dashboard");
+            await page.click(".ext-setting-toggle input");
+            await page.select(".ext-flat-sort", "solvers");
+
+            await page.reload({ waitUntil: "load" });
+            await page.waitForSelector(".ext-dashboard");
+            expect(await page.$eval(".ext-setting-toggle input", (box) => box.checked)).toBe(true);
+            expect(await valueOf(page, ".ext-flat-sort")).toBe("solvers");
+            expect(await displayed(page, ".ext-flat-container")).toBe(1);
+            expect(errors).toEqual([]);
+        } finally {
+            await forgetSettings();
+        }
     });
 
     it("opens a problem from the popup", async () => {

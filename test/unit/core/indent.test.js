@@ -62,3 +62,21 @@ describe("Tab with a selection", () => {
         expect(tab("\ta\n\tb", 0, 5).result).toBe("\t\ta\n\t\tb");
     });
 });
+
+describe("the chosen indent", () => {
+    it.each([
+        ["2", "int x;", "  "],
+        ["4", "int x;", "    "],
+        ["tab", "int x;", "\t"],
+        ["2", "def f():\n\treturn 1", "\t"],
+        ["tab", "def f():\n    return 1", "    "],
+        ["tab", "/*\n * a comment\n */", "\t"],
+    ])("is %j unless %j already indents the other way", (preference, code, unit) => {
+        expect(indentUnit(code, preference)).toBe(unit);
+    });
+
+    it("is what Tab types and indents with", () => {
+        expect(indentation("ab", 1, 1, "2")).toMatchObject({ text: "  ", selection: [3, 3] });
+        expect(indentation("a\nb", 0, 3, "tab").text).toBe("\ta\n\tb");
+    });
+});

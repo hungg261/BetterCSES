@@ -6,6 +6,7 @@ import { addProblemNavigation } from "../../src/features/problem-navigation.js";
 import { addSubmitHotkey } from "../../src/features/submit-hotkey.js";
 import { taskPage } from "../support/fixtures.js";
 import { usePage } from "../support/page.js";
+import { memorySettings } from "../support/settings.js";
 
 /** A stand-in window, so that listeners do not pile up between tests. */
 const fakeWindow = (pathname = "/problemset/task/1083") =>
@@ -58,11 +59,14 @@ describe("back to top", () => {
 });
 
 describe("submit hotkey", () => {
+    let settings;
+    beforeEach(() => (settings = memorySettings()));
+
     const press = (html, init = { key: "Enter", ctrlKey: true }) => {
         usePage(html);
         const window = fakeWindow();
         const navigate = vi.fn();
-        addSubmitHotkey({ window, document, navigate });
+        addSubmitHotkey({ window, document, navigate, settings });
         const event = new KeyboardEvent("keydown", { cancelable: true, ...init });
         window.dispatchEvent(event);
         return { event, navigate };
@@ -81,6 +85,17 @@ describe("submit hotkey", () => {
             expect(navigate).not.toHaveBeenCalled();
         }
     );
+
+    it("does nothing when the shortcut is switched off", () => {
+        settings.set({ submitShortcut: false });
+        const clicked = vi.fn();
+        document.addEventListener("click", clicked, { once: true });
+        const { event, navigate } = press('<input type="submit">' + link);
+
+        expect(clicked).not.toHaveBeenCalled();
+        expect(navigate).not.toHaveBeenCalled();
+        expect(event.defaultPrevented).toBe(false);
+    });
 
     it("opens the submit page when there is no button", () => {
         const { event, navigate } = press(link, { key: "Enter", metaKey: true });

@@ -11,6 +11,7 @@ import { translateStatement } from "../../src/features/translation/translate-sta
 import { injectStyles } from "../../src/ui/styles.js";
 import { serverSubmitPage, taskPage } from "../support/fixtures.js";
 import { usePage } from "../support/page.js";
+import { memorySettings } from "../support/settings.js";
 
 const RESULT_URL = "https://cses.fi/problemset/result/999/";
 const accepted = async () => ({ ok: true, url: RESULT_URL });
@@ -40,6 +41,7 @@ async function setup({
     stored = {},
     submitPage = serverSubmitPage(),
     upload = accepted,
+    settings = memorySettings(),
 } = {}) {
     usePage(html);
     const fetch = vi.fn(async (url, init) =>
@@ -57,6 +59,7 @@ async function setup({
         }),
         preferences: createPreferencesRepository(storage),
         drafts: createDraftRepository(() => sessionStorage),
+        settings,
     };
     await addQuickSubmit(deps);
 
@@ -504,5 +507,55 @@ describe("with the rest of the page", () => {
 
         expect(light).toEqual(["", "", "", "rgb(220, 53, 69)"]);
         expect(dark).toEqual(["rgb(48, 48, 48)", "rgb(48, 48, 48)", "dark", "rgb(255, 138, 138)"]);
+    });
+});
+
+describe("following the settings", () => {
+    const pressAltQ = () => press(document.body, { key: "q", code: "KeyQ", altKey: true });
+
+    it("types on Tab what is chosen at that moment", async () => {
+        const settings = memorySettings({ indent: "2" });
+        await setup({ settings });
+        type("");
+
+        await press(codeBox(), { key: "Tab" });
+        expect(codeBox().value).toBe("  ");
+
+        settings.set({ indent: "tab" });
+        type("");
+        await press(codeBox(), { key: "Tab" });
+        expect(codeBox().value).toBe("\t");
+    });
+
+    it("leaves Ctrl+Enter alone while that is switched off, and stops announcing it", async () => {
+        const settings = memorySettings({ submitShortcut: false });
+        const { uploads } = await setup({ settings, stored: { language: "C++" } });
+        type("int main() {}");
+
+        const event = await press(codeBox(), { key: "Enter", ctrlKey: true });
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(uploads()).toHaveLength(0);
+        expect([codeBox().placeholder, submitButton().title]).toEqual(["Paste your code here...", "Submit"]);
+
+        settings.set({ submitShortcut: true });
+        expect([codeBox().placeholder, submitButton().title]).toEqual([
+            "Paste your code here... (Ctrl+Enter submits)",
+            "Submit (Ctrl+Enter)",
+        ]);
+        await press(codeBox(), { key: "Enter", ctrlKey: true });
+        expect(uploads()).toHaveLength(1);
+    });
+
+    it("leaves Alt+Q alone while the panel is switched off", async () => {
+        const settings = memorySettings();
+        await setup({ settings });
+        settings.set({ quickSubmit: false });
+
+        const event = await pressAltQ();
+
+        expect(event.defaultPrevented).toBe(false);
+        expect(panel().scrollIntoView).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(document.body);
     });
 });

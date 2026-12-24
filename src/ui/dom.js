@@ -13,6 +13,23 @@ export const createElement = (document, tag, { className, text } = {}) => {
 };
 
 /**
+ * Replaces the choices of a dropdown.
+ *
+ * @param {Document} document
+ * @param {HTMLSelectElement} select
+ * @param {{ value: string, label: string }[]} choices
+ */
+export const fillSelect = (document, select, choices) => {
+    select.replaceChildren(
+        ...choices.map(({ value, label }) => {
+            const element = createElement(document, "option", { text: label });
+            element.value = value;
+            return element;
+        })
+    );
+};
+
+/**
  * Builds the first element described by a piece of static, trusted markup.
  *
  * @param {Document} document

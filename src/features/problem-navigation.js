@@ -17,7 +17,7 @@ export const addProblemNavigation = ({ window, document, navigate }) => {
     );
     if (current === -1) return;
 
-    const container = createElement(document, "div");
+    const container = createElement(document, "div", { className: "ext-problem-navigation" });
     Object.assign(container.style, {
         position: "fixed",
         bottom: "80px",

@@ -25,6 +25,15 @@
     if (text !== void 0) element.textContent = text;
     return element;
   };
+  var fillSelect = (document2, select, choices) => {
+    select.replaceChildren(
+      ...choices.map(({ value, label }) => {
+        const element = createElement(document2, "option", { text: label });
+        element.value = value;
+        return element;
+      })
+    );
+  };
   var elementFromHtml = (document2, html) => {
     const template = document2.createElement("template");
     template.innerHTML = html.trim();
@@ -88,6 +97,7 @@
         transition: "opacity 0.3s ease-in-out"
       }
     });
+    button.classList.add("ext-back-to-top");
     window2.addEventListener("scroll", () => {
       if (window2.scrollY > SHOW_BELOW_PX) {
         button.style.display = "block";
@@ -240,14 +250,14 @@
   };
 
   // src/ui/sidebar-section.js
-  var appendSidebarSection = (document2, sidebar, { title, titleMargin }) => {
+  var appendSidebarSection = (document2, sidebar, { title, titleMargin, className }) => {
     const heading = createElement(document2, "h4", { text: title });
     heading.style.margin = titleMargin;
     const summary = createElement(document2, "summary", { text: `Show ${title}` });
     summary.style.cursor = "pointer";
     const details = createElement(document2, "details");
     details.appendChild(summary);
-    const container = createElement(document2, "div");
+    const container = createElement(document2, "div", { className });
     container.append(createElement(document2, "hr"), heading, details);
     sidebar.appendChild(container);
     return details;
@@ -274,23 +284,25 @@
     });
     return list;
   };
-  var addSection = async ({ document: document2, pathname }, { title, titleMargin, load, render }) => {
+  var addSection = async ({ document: document2, pathname }, { title, titleMargin, className, load, render }) => {
     const sidebar = queryElement(document2, ".nav.sidebar");
     const problemId = getProblemId(pathname);
     if (!sidebar || !problemId) return;
     const items = await load(problemId);
-    const details = appendSidebarSection(document2, sidebar, { title, titleMargin });
+    const details = appendSidebarSection(document2, sidebar, { title, titleMargin, className });
     details.appendChild(items.length === 0 ? createElement(document2, "p", { text: `No ${title}` }) : render(items));
   };
   var addTagsSection = (deps) => addSection(deps, {
     title: "Tags",
     titleMargin: "0.1em 0 0.5em 0",
+    className: "ext-tags",
     load: deps.metadata.getTags,
     render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE, "ext-tag-pill")
   });
   var addTipsSection = (deps) => addSection(deps, {
     title: "Tips",
     titleMargin: "0.6em 0 0.5em 0",
+    className: "ext-tips",
     load: deps.metadata.getTips,
     render: (tips) => createList(deps.document, tips, { marginTop: "8px" })
   });
@@ -386,7 +398,7 @@
   var sortOptionsHtml = (separator) => SORT_OPTIONS.map(({ value, label }) => `<option value="${value}">${label}</option>`).join(separator);
 
   // src/features/problem-list/flat-list.js
-  var createFlatList = (document2, problems) => {
+  var createFlatList = (document2, problems, onSort) => {
     const sortSelect = createElement(document2, "select", { className: "ext-flat-sort" });
     sortSelect.innerHTML = sortOptionsHtml("");
     const list = createElement(document2, "ul", { className: "task-list" });
@@ -397,35 +409,42 @@
         if (item) list.appendChild(item);
       });
     };
-    sortSelect.addEventListener("change", render);
+    sortSelect.addEventListener("change", () => {
+      render();
+      onSort(sortSelect.value);
+    });
     const container = createElement(document2, "div", { className: "ext-flat-container" });
     container.style.display = "none";
     container.append(sortSelect, list);
-    return { container, render };
+    const sortBy = (sort) => {
+      if (sortSelect.value === sort) return;
+      sortSelect.value = sort;
+      if (container.style.display !== "none") render();
+    };
+    return { container, render, sortBy };
   };
   var createFlattenSetting = (document2) => {
     const checkbox = createElement(document2, "input");
     checkbox.type = "checkbox";
     const label = createElement(document2, "label", { className: "ext-setting-toggle" });
     label.append(checkbox, "Flatten problem list");
-    const settings = createElement(document2, "div", { className: "ext-dashboard-settings" });
-    settings.appendChild(label);
-    return { settings, checkbox };
+    const container = createElement(document2, "div", { className: "ext-dashboard-settings" });
+    container.appendChild(label);
+    return { container, checkbox };
   };
-  var bindFlattenToggle = ({ document: document2, checkbox, dashboard, tableOfContents, flatList }) => {
+  var createListSwitch = ({ document: document2, dashboard, tableOfContents, flatList }) => {
     const firstHeading = document2.querySelector("h2");
     const topicView = queryElements(document2, "h2, .task-list, .ext-topic-stats").filter(
       (element) => element !== firstHeading && element.style.display !== "none" && !dashboard.contains(element)
     );
-    checkbox.addEventListener("change", () => {
-      const flat = checkbox.checked;
+    return (flat) => {
       topicView.forEach((element) => {
         element.style.display = flat ? "none" : "";
       });
       tableOfContents.style.display = flat ? "none" : "";
       flatList.container.style.display = flat ? "block" : "none";
       if (flat) flatList.render();
-    });
+    };
   };
 
   // src/features/problem-list/parse-list.js
@@ -679,8 +698,29 @@ ${sortOptionsHtml("\n")}
   };
 
   // src/features/problem-list/index.js
+  var followSettings = (settings, { dashboard, checkbox, flatList, showFlat }) => {
+    let flat = false;
+    let openByDefault = true;
+    const follow = (next) => {
+      flatList.sortBy(next.flatSort);
+      checkbox.checked = next.flatList;
+      const flattening = next.flatList && !flat;
+      if (next.flatList !== flat) {
+        flat = next.flatList;
+        showFlat(flat);
+      }
+      if (next.dashboardOpen !== openByDefault) {
+        openByDefault = next.dashboardOpen;
+        dashboard.open = openByDefault || flat;
+      }
+      if (flattening) dashboard.open = true;
+    };
+    checkbox.addEventListener("change", () => settings.set({ flatList: checkbox.checked }));
+    settings.subscribe(follow);
+    follow(settings.get());
+  };
   var enhanceProblemList = (deps) => {
-    const { document: document2 } = deps;
+    const { document: document2, settings } = deps;
     const { headingCount, topics, generalHeadings } = parseProblemList(document2);
     if (headingCount === 0) return;
     hideGeneralSections(generalHeadings);
@@ -689,11 +729,11 @@ ${sortOptionsHtml("\n")}
     if (!content) return;
     const problems = topics.flatMap((topic) => topic.problems);
     const tagBrowser = createTagBrowser(deps, problems);
-    const { settings, checkbox } = createFlattenSetting(document2);
-    const flatList = createFlatList(document2, problems);
+    const { container: flattenSetting, checkbox } = createFlattenSetting(document2);
+    const flatList = createFlatList(document2, problems, (flatSort) => settings.set({ flatSort }));
     const dashboard = createDashboard(document2, {
       summary: summarizeProblems(problems),
-      sections: [tagBrowser, settings, flatList.container]
+      sections: [tagBrowser, flattenSetting, flatList.container]
     });
     const tableOfContents = createTableOfContents(document2);
     const firstHeading = content.querySelector("h2");
@@ -701,7 +741,8 @@ ${sortOptionsHtml("\n")}
       content.insertBefore(dashboard, firstHeading);
       content.insertBefore(tableOfContents, firstHeading);
     }
-    bindFlattenToggle({ document: document2, checkbox, dashboard, tableOfContents, flatList });
+    const showFlat = createListSwitch({ document: document2, dashboard, tableOfContents, flatList });
+    followSettings(settings, { dashboard, checkbox, flatList, showFlat });
     scrollToLinkedTopic(deps);
   };
 
@@ -717,7 +758,7 @@ ${sortOptionsHtml("\n")}
       window2.location.pathname
     );
     if (current === -1) return;
-    const container = createElement(document2, "div");
+    const container = createElement(document2, "div", { className: "ext-problem-navigation" });
     Object.assign(container.style, {
       position: "fixed",
       bottom: "80px",
@@ -753,6 +794,10 @@ ${sortOptionsHtml("\n")}
 
   // src/core/shortcuts.js
   var isSubmitShortcut = ({ ctrlKey, metaKey, key }) => (ctrlKey || metaKey) && key === "Enter";
+  var isSettingsShortcut = ({ altKey, ctrlKey, metaKey, shiftKey, key, code }) => {
+    if (!altKey || ctrlKey || metaKey || shiftKey) return false;
+    return key === "," || code === "Comma" && key.charCodeAt(0) > 127;
+  };
   var isQuickSubmitShortcut = ({ altKey, ctrlKey, metaKey, shiftKey, key, code }) => {
     if (!altKey || ctrlKey || metaKey || shiftKey) return false;
     return /^[a-z]$/i.test(key) ? key.toLowerCase() === "q" : code === "KeyQ";
@@ -793,10 +838,13 @@ ${sortOptionsHtml("\n")}
   var chooseOption = ({ options, defaultOption }, remembered) => remembered && options.includes(remembered) ? remembered : defaultOption;
 
   // src/core/indent.js
-  var SPACES = "    ";
-  var indentUnit = (code) => /^\t/m.test(code) ? "	" : SPACES;
-  var indentation = (code, from, to) => {
-    const unit = indentUnit(code);
+  var indentUnit = (code, preference = "4") => {
+    if (/^\t/m.test(code)) return "	";
+    if (preference === "tab") return /^ {2}/m.test(code) ? "    " : "	";
+    return preference === "2" ? "  " : "    ";
+  };
+  var indentation = (code, from, to, preference) => {
+    const unit = indentUnit(code, preference);
     if (from === to) return { start: from, end: to, text: unit, selection: [from + unit.length, from + unit.length] };
     const start2 = from === 0 ? 0 : code.lastIndexOf("\n", from - 1) + 1;
     const nextBreak = code.indexOf("\n", code[to - 1] === "\n" ? to - 1 : to);
@@ -818,14 +866,15 @@ ${sortOptionsHtml("\n")}
     textarea.setRangeText(text, start2, end, "end");
     textarea.dispatchEvent(new Event("input"));
   };
-  var enableTabIndent = (document2, textarea) => {
+  var enableTabIndent = (document2, textarea, getPreference) => {
     textarea.addEventListener("keydown", (event) => {
       if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
       event.preventDefault();
       const { start: start2, end, text, selection } = indentation(
         textarea.value,
         textarea.selectionStart,
-        textarea.selectionEnd
+        textarea.selectionEnd,
+        getPreference()
       );
       replaceRange(document2, textarea, start2, end, text);
       textarea.setSelectionRange(...selection);
@@ -833,15 +882,6 @@ ${sortOptionsHtml("\n")}
   };
 
   // src/features/quick-submit/panel.js
-  var fillSelect = (document2, select, choices) => {
-    select.replaceChildren(
-      ...choices.map(({ value, label }) => {
-        const element = createElement(document2, "option", { text: label });
-        element.value = value;
-        return element;
-      })
-    );
-  };
   var createField = (document2, caption, select) => {
     const field = createElement(document2, "label", { text: caption });
     field.appendChild(select);
@@ -851,7 +891,6 @@ ${sortOptionsHtml("\n")}
     const root = createElement(document2, "section", { className: "ext-quick-submit" });
     root.id = "ext-quick-submit";
     const code = createElement(document2, "textarea", { className: "ext-quick-code" });
-    code.placeholder = "Paste your code here... (Ctrl+Enter submits)";
     code.spellcheck = false;
     code.setAttribute("aria-label", "Source code");
     const language = createElement(document2, "select", { className: "ext-quick-language" });
@@ -859,7 +898,10 @@ ${sortOptionsHtml("\n")}
     const optionField = createField(document2, "Option: ", option);
     const button = createElement(document2, "button", { className: "ext-quick-button", text: "Submit" });
     button.type = "button";
-    button.title = "Submit (Ctrl+Enter)";
+    const showShortcut = (enabled) => {
+      code.placeholder = enabled ? "Paste your code here... (Ctrl+Enter submits)" : "Paste your code here...";
+      button.title = enabled ? "Submit (Ctrl+Enter)" : "Submit";
+    };
     const controls = createElement(document2, "div", { className: "ext-quick-controls" });
     controls.append(createField(document2, "Language: ", language), optionField, button);
     const status = createElement(document2, "div", { className: "ext-quick-status" });
@@ -873,7 +915,7 @@ ${sortOptionsHtml("\n")}
       anchor.href = link.href;
       status.append(" ", anchor);
     };
-    return { root, code, language, option, optionField, button, showStatus };
+    return { root, code, language, option, optionField, button, showStatus, showShortcut };
   };
 
   // src/features/quick-submit/index.js
@@ -900,7 +942,7 @@ ${sortOptionsHtml("\n")}
       preferences.saveOption(option.value);
     });
   };
-  var bindSubmission = ({ window: window2, submissions, navigate }, panel, problemId, csrfToken) => {
+  var bindSubmission = ({ window: window2, submissions, navigate, settings }, panel, problemId, csrfToken) => {
     const { root, code, language, option, optionField, button, showStatus } = panel;
     let sending = false;
     const setSending = (value) => {
@@ -947,7 +989,7 @@ ${sortOptionsHtml("\n")}
     };
     button.addEventListener("click", submit);
     root.addEventListener("keydown", (event) => {
-      if (!isSubmitShortcut(event)) return;
+      if (!settings.get().submitShortcut || !isSubmitShortcut(event)) return;
       event.preventDefault();
       event.stopPropagation();
       submit();
@@ -959,19 +1001,21 @@ ${sortOptionsHtml("\n")}
     });
   };
   var mountPanel = (deps, content, problemId, { csrfToken, languages }, saved) => {
-    const { window: window2, document: document2, preferences, drafts } = deps;
+    const { window: window2, document: document2, preferences, drafts, settings } = deps;
     const panel = createPanel(document2);
     const { root, code } = panel;
+    panel.showShortcut(settings.get().submitShortcut);
+    settings.subscribe(({ submitShortcut }) => panel.showShortcut(submitShortcut));
     bindLanguage(document2, panel, languages, preferences, saved);
     code.value = drafts.load(problemId);
     code.addEventListener("input", () => drafts.save(problemId, code.value));
-    enableTabIndent(document2, code);
+    enableTabIndent(document2, code, () => settings.get().indent);
     bindSubmission(deps, panel, problemId, csrfToken);
     const statement = queryElement(content, ".md");
     if (statement) statement.after(root);
     else content.appendChild(root);
     window2.addEventListener("keydown", (event) => {
-      if (!isQuickSubmitShortcut(event)) return;
+      if (!settings.get().quickSubmit || !isQuickSubmitShortcut(event)) return;
       event.preventDefault();
       root.scrollIntoView({ behavior: "smooth", block: "center" });
       code.focus({ preventScroll: true });
@@ -1019,10 +1063,227 @@ ${sortOptionsHtml("\n")}
     });
   };
 
-  // src/features/submit-hotkey.js
-  var addSubmitHotkey = ({ window: window2, document: document2, navigate }) => {
+  // src/core/languages.js
+  var ORIGINAL_LANGUAGE = "en";
+  var TRANSLATION_LANGUAGES = [
+    { code: "vi", name: "Tiếng Việt", english: "Vietnamese" },
+    { code: "zh-CN", name: "中文", english: "Chinese" },
+    { code: "fr", name: "Français", english: "French" },
+    { code: "ru", name: "Русский", english: "Russian" }
+  ];
+
+  // src/core/settings.js
+  var NO_TRANSLATION = "off";
+  var INDENT_CHOICES = [
+    { value: "4", label: "4 spaces" },
+    { value: "2", label: "2 spaces" },
+    { value: "tab", label: "Tab character" }
+  ];
+  var DEFAULT_SETTINGS = Object.freeze({
+    quickSubmit: true,
+    tags: true,
+    tips: true,
+    translation: true,
+    translateTo: NO_TRANSLATION,
+    submitShortcut: true,
+    indent: "4",
+    problemNavigation: true,
+    backToTop: true,
+    dashboardOpen: true,
+    flatList: false,
+    flatSort: "default"
+  });
+  var CHOICES = {
+    translateTo: [NO_TRANSLATION, ...TRANSLATION_LANGUAGES.map(({ code }) => code)],
+    indent: INDENT_CHOICES.map(({ value }) => value),
+    flatSort: SORT_OPTIONS.map(({ value }) => value)
+  };
+  var normalizeSettings = (stored) => {
+    const source = (
+      /** @type {Record<string, unknown>} */
+      stored && typeof stored === "object" ? stored : {}
+    );
+    const entries = Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) => {
+      const value = source[key];
+      const choices = CHOICES[
+        /** @type {keyof Settings} */
+        key
+      ];
+      const valid = choices ? choices.includes(
+        /** @type {string} */
+        value
+      ) : typeof value === typeof fallback;
+      return [key, valid ? value : fallback];
+    });
+    return (
+      /** @type {Settings} */
+      Object.fromEntries(entries)
+    );
+  };
+
+  // src/features/settings-menu/panel.js
+  var createRow = (document2, { key, label, choices }, onChange) => {
+    const element = createElement(document2, "label", { className: "ext-settings-row" });
+    if (choices) {
+      const select = createElement(document2, "select");
+      select.dataset.setting = key;
+      fillSelect(document2, select, choices);
+      select.addEventListener("change", () => onChange({ [key]: select.value }));
+      element.append(label, select);
+      return { element, show: (settings) => select.value = String(settings[key]) };
+    }
+    const checkbox = createElement(document2, "input");
+    checkbox.type = "checkbox";
+    checkbox.dataset.setting = key;
+    checkbox.addEventListener("change", () => onChange({ [key]: checkbox.checked }));
+    element.append(checkbox, label);
+    return { element, show: (settings) => checkbox.checked = Boolean(settings[key]) };
+  };
+  var createSettingsPanel = (document2, { groups, hint, onChange, onReset, onClose }) => {
+    const root = createElement(document2, "div", { className: "ext-settings" });
+    root.id = "ext-settings";
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-label", "BetterCSES settings");
+    root.tabIndex = -1;
+    root.hidden = true;
+    const createButton = (text, className, title) => {
+      const button = createElement(document2, "button", { className, text });
+      button.type = "button";
+      button.title = title;
+      return button;
+    };
+    const close = createButton("✕", "ext-settings-close", "Close (Esc)");
+    close.addEventListener("click", onClose);
+    const reset = createButton("Reset", "ext-settings-reset", "Restore the default settings");
+    reset.addEventListener("click", onReset);
+    const head = createElement(document2, "div", { className: "ext-settings-head" });
+    head.append(createElement(document2, "span", { text: "BetterCSES settings" }), close);
+    root.appendChild(head);
+    const rows = groups.flatMap(({ title, rows: groupRows }) => {
+      const group = createElement(document2, "div", { className: "ext-settings-group" });
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", title);
+      const created = groupRows.map((row) => createRow(document2, row, onChange));
+      group.append(
+        createElement(document2, "div", { className: "ext-settings-title", text: title }),
+        ...created.map(({ element }) => element)
+      );
+      root.appendChild(group);
+      return created;
+    });
+    const foot = createElement(document2, "div", { className: "ext-settings-foot" });
+    foot.append(createElement(document2, "span", { className: "ext-settings-hint", text: hint }), reset);
+    root.appendChild(foot);
+    const show = (settings) => rows.forEach((row) => row.show(settings));
+    return { root, show };
+  };
+
+  // src/features/settings-menu/index.js
+  var HINT = "Alt+, settings · Alt+Q Quick Submit";
+  var GROUPS = [
+    {
+      title: "Problem page",
+      rows: [
+        { key: "quickSubmit", label: "Quick Submit below the statement" },
+        { key: "tags", label: "Tags in the sidebar" },
+        { key: "tips", label: "Tips in the sidebar" },
+        { key: "translation", label: "Translate box in the sidebar" },
+        {
+          key: "translateTo",
+          label: "Translate every task",
+          choices: [
+            { value: NO_TRANSLATION, label: "Off" },
+            ...TRANSLATION_LANGUAGES.map(({ code, name }) => ({ value: code, label: name }))
+          ]
+        }
+      ]
+    },
+    {
+      title: "Code and submitting",
+      rows: [
+        { key: "submitShortcut", label: "Ctrl+Enter submits" },
+        { key: "indent", label: "Tab in Quick Submit", choices: INDENT_CHOICES }
+      ]
+    },
+    {
+      title: "Navigation",
+      rows: [
+        { key: "problemNavigation", label: "Previous and next buttons" },
+        { key: "backToTop", label: "Back to Top button" }
+      ]
+    },
+    {
+      title: "Problem list",
+      rows: [
+        { key: "dashboardOpen", label: "Dashboard open by default" },
+        { key: "flatList", label: "Flat problem list" }
+      ]
+    }
+  ];
+  var addSettingsMenu = ({ window: window2, document: document2, settings }) => {
+    let panel = null;
+    const button = createFloatingButton(document2, {
+      symbol: "⚙︎",
+      title: "BetterCSES settings (Alt+,)",
+      onClick: () => toggle(),
+      style: { position: "fixed", bottom: "30px", left: "30px", zIndex: "10000" }
+    });
+    button.type = "button";
+    button.classList.add("ext-settings-button");
+    button.setAttribute("aria-label", "BetterCSES settings");
+    button.setAttribute("aria-expanded", "false");
+    document2.body.appendChild(button);
+    const isOpen = () => panel !== null && !panel.root.hidden;
+    const close = () => {
+      if (!panel || panel.root.hidden) return;
+      const hadFocus = panel.root.contains(document2.activeElement);
+      panel.root.hidden = true;
+      button.setAttribute("aria-expanded", "false");
+      if (hadFocus) button.focus();
+    };
+    const build = () => {
+      const created = createSettingsPanel(document2, {
+        groups: GROUPS,
+        hint: HINT,
+        onChange: (patch) => settings.set(patch),
+        onReset: () => settings.set({ ...DEFAULT_SETTINGS }),
+        onClose: close
+      });
+      settings.subscribe(created.show);
+      document2.body.appendChild(created.root);
+      return created;
+    };
+    const open = () => {
+      panel ??= build();
+      panel.show(settings.get());
+      panel.root.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      panel.root.focus({ preventScroll: true });
+      settings.load().catch((error) => console.error("BetterCSES: the settings could not be read", error));
+    };
+    const toggle = () => isOpen() ? close() : open();
     window2.addEventListener("keydown", (event) => {
-      if (!isSubmitShortcut(event)) return;
+      if (isSettingsShortcut(event)) {
+        event.preventDefault();
+        toggle();
+      } else if (event.key === "Escape") {
+        close();
+      }
+    });
+    document2.addEventListener("mousedown", (event) => {
+      if (!panel || panel.root.hidden) return;
+      const target = (
+        /** @type {Node} */
+        event.target
+      );
+      if (!panel.root.contains(target) && !button.contains(target)) close();
+    });
+  };
+
+  // src/features/submit-hotkey.js
+  var addSubmitHotkey = ({ window: window2, document: document2, navigate, settings }) => {
+    window2.addEventListener("keydown", (event) => {
+      if (!settings.get().submitShortcut || !isSubmitShortcut(event)) return;
       const submitButton = queryElement(document2, 'input[type="submit"], button[type="submit"]');
       if (submitButton) {
         event.preventDefault();
@@ -1110,40 +1371,73 @@ ${sortOptionsHtml("\n")}
   };
 
   // src/features/translation/index.js
-  var ORIGINAL_LANGUAGE = "en";
-  var LANGUAGES = [
-    { code: ORIGINAL_LANGUAGE, label: "Original (English)" },
-    { code: "vi", label: "Tiếng Việt (Vietnamese)" },
-    { code: "zh-CN", label: "中文 (Chinese)" },
-    { code: "fr", label: "Français (French)" },
-    { code: "ru", label: "Русский (Russian)" }
+  var CHOICES2 = [
+    { value: ORIGINAL_LANGUAGE, label: "Original (English)" },
+    ...TRANSLATION_LANGUAGES.map(({ code, name, english }) => ({ value: code, label: `${name} (${english})` }))
   ];
-  var addTranslationSection = ({ document: document2, translator, reload }) => {
+  var createTranslator = ({ document: document2, translator }, select) => {
+    let queue = Promise.resolve();
+    let pending = 0;
+    return (language) => {
+      select.value = language;
+      select.disabled = true;
+      pending += 1;
+      queue = queue.then(() => translateStatement(document2, (text) => translator.translate(text, language))).catch((error) => console.error("BetterCSES: translation failed", error)).then(() => {
+        pending -= 1;
+        select.disabled = pending > 0;
+      });
+    };
+  };
+  var followSettings2 = ({ pathname, settings, originalView }, translate) => {
+    let followed = NO_TRANSLATION;
+    const follow = ({ translateTo }) => {
+      if (translateTo === followed) return;
+      followed = translateTo;
+      if (translateTo !== NO_TRANSLATION) translate(translateTo);
+    };
+    if (originalView.take(pathname)) followed = settings.get().translateTo;
+    else follow(settings.get());
+    settings.subscribe(follow);
+  };
+  var addTranslationSection = (deps, { automatic = false } = {}) => {
+    const { document: document2, pathname, reload, settings, originalView } = deps;
     const sidebar = queryElement(document2, ".nav.sidebar");
     if (!sidebar) return;
     const title = createElement(document2, "h4", { text: "Translate (Beta)" });
     title.style.margin = "0.1em 0 0.5em 0";
     const select = createElement(document2, "select");
     Object.assign(select.style, { width: "100%", padding: "4px", marginBottom: "10px" });
-    LANGUAGES.forEach(({ code, label }) => {
-      const option = createElement(document2, "option", { text: label });
-      option.value = code;
-      select.appendChild(option);
-    });
-    select.addEventListener("change", async () => {
-      const language = select.value;
-      if (language === ORIGINAL_LANGUAGE) {
-        reload();
+    fillSelect(document2, select, CHOICES2);
+    const translate = createTranslator(deps, select);
+    select.addEventListener("change", () => {
+      if (select.value !== ORIGINAL_LANGUAGE) {
+        translate(select.value);
         return;
       }
-      select.disabled = true;
-      await translateStatement(document2, (text) => translator.translate(text, language));
-      select.disabled = false;
+      if (automatic && settings.get().translateTo !== NO_TRANSLATION) originalView.keep(pathname);
+      reload();
     });
     const container = createElement(document2, "div");
     container.id = "translate-container";
     container.append(createElement(document2, "hr"), title, select);
     sidebar.appendChild(container);
+    if (automatic) followSettings2(deps, translate);
+  };
+
+  // src/ui/settings-classes.js
+  var HIDEABLE = [
+    ["quickSubmit", ".ext-quick-submit"],
+    ["tags", ".ext-tags"],
+    ["tips", ".ext-tips"],
+    ["translation", "#translate-container"],
+    ["problemNavigation", ".ext-problem-navigation"],
+    ["backToTop", ".ext-back-to-top"]
+  ];
+  var HIDING_RULES = HIDEABLE.map(
+    ([key, selector]) => `:root.ext-off-${key} ${selector} { display: none !important; }`
+  ).join("\n    ");
+  var reflectSettings = (document2, settings) => {
+    HIDEABLE.forEach(([key]) => document2.documentElement.classList.toggle(`ext-off-${key}`, !settings[key]));
   };
 
   // src/ui/styles.js
@@ -1208,6 +1502,21 @@ ${sortOptionsHtml("\n")}
     .ext-quick-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
     .ext-quick-status { margin-top: 8px; }
     .ext-quick-error { color: #dc3545; }
+    .ext-settings { position: fixed; left: 30px; bottom: 80px; z-index: 10001; box-sizing: border-box; width: 290px; max-height: calc(100vh - 100px); overflow-y: auto; background-color: #fff; color: #000; border: 1px solid #000; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2); font-size: 13px; line-height: 1.4; text-align: left; }
+    .ext-settings[hidden] { display: none; }
+    .ext-settings:focus { outline: none; }
+    .ext-settings-head { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-bottom: 1px solid #000; font-weight: bold; }
+    .ext-settings .ext-settings-close { background: none; border: 0; box-shadow: none; color: inherit; padding: 0 4px; font-size: 14px; }
+    .ext-settings .ext-settings-close:focus-visible { outline: 2px solid #ff9b30; }
+    .ext-settings-group { padding: 5px 10px 7px; border-bottom: 1px solid #ddd; }
+    .ext-settings-title { font-weight: bold; margin-bottom: 2px; }
+    .ext-settings-row { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; }
+    .ext-settings-row input { margin: 0; }
+    .ext-settings-row select { margin-left: auto; font: inherit; }
+    .ext-settings-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; }
+    .ext-settings-hint { color: #666; font-size: 11px; }
+    .ext-settings .ext-settings-reset { font: inherit; padding: 1px 8px; }
+    ${HIDING_RULES}
     .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; }
     .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; }
     ${DARK_MODE} .ext-container { color: #e0e0e0; }
@@ -1226,11 +1535,17 @@ ${sortOptionsHtml("\n")}
     ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
     ${DARK_MODE} .ext-quick-error { color: #ff8a8a; }
+    ${DARK_MODE} .ext-settings { background-color: #242424; color: #fff; border-color: gray; }
+    ${DARK_MODE} .ext-settings-head { border-bottom-color: gray; }
+    ${DARK_MODE} .ext-settings-group { border-bottom-color: #4d4d4d; }
+    ${DARK_MODE} .ext-settings-hint { color: #aaa; }
+    ${DARK_MODE} .ext-settings input[type="checkbox"] { color-scheme: dark; }
     ${DARK_MODE} .ext-quick-code { color-scheme: dark; }
     ${DARK_MODE} #translate-container select,
     ${DARK_MODE} .ext-topic-sort,
     ${DARK_MODE} .ext-flat-sort,
     ${DARK_MODE} .ext-quick-submit select,
+    ${DARK_MODE} .ext-settings select,
     ${DARK_MODE} select#lang,
     ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
     ${DARK_MODE} #translate-container select:disabled,
@@ -1241,6 +1556,12 @@ ${sortOptionsHtml("\n")}
     ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
     ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
     ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
+    /* Below this width the page has no margin to spare, so the ⚙ button takes less of it. */
+    @media (max-width: 1080px) {
+        .ext-settings-button { width: 30px !important; height: 30px !important; line-height: 28px !important; font-size: 16px !important; left: 8px !important; bottom: 8px !important; opacity: 0.65; }
+        .ext-settings-button:hover, .ext-settings-button:focus-visible { opacity: 1; }
+        .ext-settings { left: 8px; bottom: 46px; max-height: calc(100vh - 54px); }
+    }
     @media (max-width: 600px) {
         .ext-unsolved-list, .ext-toc-list { columns: 1; }
         .ext-topic-sort { display: block; margin: 7px 0 0; }
@@ -1260,9 +1581,27 @@ ${sortOptionsHtml("\n")}
       console.error(`BetterCSES: ${name} failed`, error);
     }
   };
-  var bootstrap = (services) => {
+  var onceEnabled = (settings, key, start2) => {
+    if (settings.get()[key]) {
+      start2();
+      return;
+    }
+    const unsubscribe = settings.subscribe((next) => {
+      if (!next[key]) return;
+      unsubscribe();
+      start2();
+    });
+  };
+  var bootstrap = async (services) => {
     const routes = getRoutes(services.url);
-    runFeature("styles", () => injectStyles(services.document));
+    const { document: document2, settings } = services;
+    runFeature("styles", () => injectStyles(document2));
+    await runFeature("settings", () => settings.load());
+    runFeature("hidden features", () => {
+      reflectSettings(document2, settings.get());
+      settings.subscribe((next) => reflectSettings(document2, next));
+    });
+    runFeature("settings menu", () => addSettingsMenu(services));
     runFeature("back to top", () => addBackToTopButton(services));
     runFeature("submit hotkey", () => addSubmitHotkey(services));
     runFeature("problem navigation", () => addProblemNavigation(services));
@@ -1275,15 +1614,55 @@ ${sortOptionsHtml("\n")}
     if (routes.problem) {
       if (routes.task) {
         runFeature("sample blocks", () => formatSampleBlocks(services));
-        runFeature("quick submit", () => addQuickSubmit(services));
+        onceEnabled(settings, "quickSubmit", () => runFeature("quick submit", () => addQuickSubmit(services)));
       }
-      runFeature("translation", () => addTranslationSection(services));
+      runFeature("translation", () => addTranslationSection(services, { automatic: routes.task }));
       runFeature("tags", () => addTagsSection(services)).then(
         () => runFeature("tips", () => addTipsSection(services))
       );
     }
     if (routes.problemList) runFeature("problem list", () => enhanceProblemList(services));
     if (routes.sharedCode) runFeature("copy code", () => addCopySubmissionButton(services));
+  };
+
+  // src/core/settings-store.js
+  var createSettingsStore = (repository) => {
+    let current = DEFAULT_SETTINGS;
+    let changes = 0;
+    const listeners = /* @__PURE__ */ new Set();
+    const publish = (next) => {
+      current = next;
+      listeners.forEach((listener) => {
+        try {
+          listener(current);
+        } catch (error) {
+          console.error("BetterCSES: a setting could not be applied", error);
+        }
+      });
+    };
+    return {
+      get: () => current,
+      subscribe(listener) {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+      async load() {
+        const changesBefore = changes;
+        const stored = await repository.load();
+        if (changes === changesBefore) publish(stored);
+      },
+      async set(patch) {
+        changes += 1;
+        publish(normalizeSettings({ ...current, ...patch }));
+        try {
+          await repository.save(patch);
+        } catch (error) {
+          console.error("BetterCSES: the settings could not be saved", error);
+        }
+      }
+    };
   };
 
   // src/data/draft-repository.js
@@ -1301,6 +1680,27 @@ ${sortOptionsHtml("\n")}
         if (code) getStorage().setItem(keyOf(problemId), code);
         else getStorage().removeItem(keyOf(problemId));
       } catch {
+      }
+    }
+  });
+
+  // src/data/original-view-repository.js
+  var keyOf2 = (pathname) => `bettercses:original:${pathname}`;
+  var createOriginalViewRepository = (getStorage) => ({
+    keep(pathname) {
+      try {
+        getStorage().setItem(keyOf2(pathname), "1");
+      } catch {
+      }
+    },
+    take(pathname) {
+      try {
+        const storage = getStorage();
+        const asked = storage.getItem(keyOf2(pathname)) !== null;
+        storage.removeItem(keyOf2(pathname));
+        return asked;
+      } catch {
+        return false;
       }
     }
   });
@@ -1350,6 +1750,28 @@ ${sortOptionsHtml("\n")}
       };
     };
     return { getTags: createLookup("tags.json"), getTips: createLookup("tips.json") };
+  };
+
+  // src/data/settings-repository.js
+  var KEY = "settings";
+  var createSettingsRepository = (storage) => {
+    let writing = Promise.resolve();
+    const readStored = async () => (
+      /** @type {object | undefined} */
+      (await storage.get([KEY]))[KEY]
+    );
+    return {
+      async load() {
+        await writing.catch(() => {
+        });
+        return normalizeSettings(await readStored());
+      },
+      save(patch) {
+        writing = writing.catch(() => {
+        }).then(async () => storage.set({ [KEY]: { ...await readStored(), ...patch } }));
+        return writing;
+      }
+    };
   };
 
   // src/core/source-file.js
@@ -1452,6 +1874,8 @@ ${sortOptionsHtml("\n")}
       }),
       preferences: createPreferencesRepository(chrome.storage.local),
       drafts: createDraftRepository(() => window2.sessionStorage),
+      settings: createSettingsStore(createSettingsRepository(chrome.storage.local)),
+      originalView: createOriginalViewRepository(() => window2.sessionStorage),
       translator: createTranslationClient({ fetch: request }),
       submissions: createSubmissionClient({
         fetch: request,

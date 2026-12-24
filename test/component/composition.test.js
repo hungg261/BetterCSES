@@ -3,9 +3,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bootstrap } from "../../src/content/bootstrap.js";
 import { createServices } from "../../src/content/services.js";
+import { createSettingsStore } from "../../src/core/settings-store.js";
+import { createSettingsRepository } from "../../src/data/settings-repository.js";
 import { initSearchForm } from "../../src/popup/search-form.js";
 import { listPage, resultPage, serverSubmitPage, submitPage, taskPage } from "../support/fixtures.js";
 import { usePage } from "../support/page.js";
+import { memorySettings } from "../support/settings.js";
 
 afterEach(() => {
     vi.restoreAllMocks();
@@ -26,6 +29,8 @@ describe("bootstrap", () => {
         metadata: { getTags: vi.fn(async () => ["dp"]), getTips: vi.fn(async () => ["tip"]) },
         preferences: { load: vi.fn(async () => ({})), saveLanguage: vi.fn(), saveOption: vi.fn() },
         drafts: { load: () => "", save: vi.fn() },
+        settings: memorySettings(),
+        originalView: { keep: vi.fn(), take: () => false },
         translator: { translate: vi.fn() },
         submissions: {
             loadForm: vi.fn(async () => ({
@@ -39,6 +44,7 @@ describe("bootstrap", () => {
     const present = () =>
         Object.entries({
             styles: "head style",
+            settingsMenu: "button.ext-settings-button",
             backToTop: 'button[title="Back to Top"]',
             navigation: 'button[title="Next Problem"]',
             samples: ".ext-pre-wrapper",
@@ -54,7 +60,7 @@ describe("bootstrap", () => {
     const start = async (html, path, overrides) => {
         usePage(html);
         const services = fakeServices(path, overrides);
-        bootstrap(services);
+        await bootstrap(services);
         await new Promise((done) => setTimeout(done));
         return services;
     };
@@ -69,7 +75,7 @@ describe("bootstrap", () => {
     ])("starts the features of %s", async (path, html, features) => {
         await start(html, path);
 
-        expect(present()).toEqual(["styles", "backToTop", ...features]);
+        expect(present()).toEqual(["styles", "settingsMenu", "backToTop", ...features]);
     });
 
     it("keeps going when one feature fails", async () => {
@@ -85,6 +91,47 @@ describe("bootstrap", () => {
 
         expect(log).toHaveBeenCalledWith("BetterCSES: tags failed", expect.any(Error));
         expect(document.querySelector(".nav.sidebar li").textContent).toBe("tip");
+    });
+
+    const hiddenClasses = () => [...document.documentElement.classList].filter((name) => name.startsWith("ext-off-"));
+
+    it("marks on <html> what the settings switch off, and keeps that up to date", async () => {
+        const settings = memorySettings({ tags: false, backToTop: false });
+        await start(taskPage(), "/problemset/task/1083", { settings });
+
+        expect(hiddenClasses()).toEqual(["ext-off-tags", "ext-off-backToTop"]);
+        await settings.set({ tags: true, tips: false });
+        expect(hiddenClasses()).toEqual(["ext-off-backToTop", "ext-off-tips"]);
+        document.documentElement.removeAttribute("class");
+    });
+
+    it("asks CSES for nothing until Quick Submit is switched on, then starts it once", async () => {
+        const settings = memorySettings({ quickSubmit: false });
+        const { submissions } = await start(taskPage(), "/problemset/task/1083", { settings });
+
+        expect(submissions.loadForm).not.toHaveBeenCalled();
+        expect(present()).not.toContain("quickSubmit");
+
+        await settings.set({ quickSubmit: true });
+        await settings.set({ quickSubmit: false });
+        await settings.set({ quickSubmit: true });
+        await new Promise((done) => setTimeout(done));
+
+        expect(submissions.loadForm).toHaveBeenCalledOnce();
+        expect(document.querySelectorAll(".ext-quick-submit")).toHaveLength(1);
+        document.documentElement.removeAttribute("class");
+    });
+
+    it("starts the features with the defaults when the settings cannot be read", async () => {
+        const log = vi.spyOn(console, "error").mockImplementation(() => {});
+        const storage = { get: async () => Promise.reject(new Error("no storage")), set: async () => {} };
+        await start(taskPage(), "/problemset/task/1083", {
+            settings: createSettingsStore(createSettingsRepository(storage)),
+        });
+
+        expect(log).toHaveBeenCalledWith("BetterCSES: settings failed", expect.any(Error));
+        expect(present()).toContain("quickSubmit");
+        expect(hiddenClasses()).toEqual([]);
     });
 });
 
@@ -113,12 +160,14 @@ describe("createServices", () => {
         expect(services.confirm("sure?")).toBe(true);
         await services.copyText("text");
         await services.preferences.saveLanguage("C++");
+        await services.settings.set({ tags: false });
 
         expect(window.location.assign).toHaveBeenCalledWith("u");
         expect(window.location.reload).toHaveBeenCalledOnce();
         expect(window.confirm).toHaveBeenCalledWith("sure?");
         expect(writeText).toHaveBeenCalledWith("text");
         expect(chrome.storage.local.set).toHaveBeenCalledWith({ language: "C++" });
+        expect(chrome.storage.local.set).toHaveBeenCalledWith({ settings: { tags: false } });
         expect(services.random()).toBeLessThan(1);
     });
 
@@ -161,6 +210,8 @@ describe("createServices", () => {
         expect(form.csrfToken).toBe("token-123");
         expect(window.checkSelects).toBeUndefined();
         expect(sessionStorage.getItem("bettercses:draft:1")).toBe("code");
+        services.originalView.keep("/problemset/task/1");
+        expect(services.originalView.take("/problemset/task/1")).toBe(true);
         sessionStorage.clear();
     });
 });

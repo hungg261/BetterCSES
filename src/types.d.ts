@@ -143,6 +143,8 @@ export interface Services {
     metadata: ProblemMetadataRepository;
     preferences: PreferencesRepository;
     drafts: DraftRepository;
+    settings: SettingsStore;
+    originalView: OriginalViewRepository;
     translator: TranslationClient;
     submissions: SubmissionClient;
 }
