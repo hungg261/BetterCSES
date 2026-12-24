@@ -1,13 +1,14 @@
 /**
- * Lists what the extension added that still looks light: boxes with a bright background, and
- * checkboxes left in the light colour scheme. Meant for dark mode.
+ * Lists what still looks light among the things the extension added and the submit form controls
+ * it restyles: bright backgrounds, including a file input's button, and checkboxes left in the
+ * light colour scheme. Meant for dark mode.
  *
  * Deliberately self-contained: puppeteer stringifies this function and runs it in the page.
  *
  * @returns {string[]} one line per light element, empty when all are dark
  */
 export function findLightSurfaces() {
-    const ADDED = [
+    const CHECKED = [
         '[class^="ext-"]',
         '[class*=" ext-"]',
         "#translate-container",
@@ -15,6 +16,9 @@ export function findLightSurfaces() {
         "#code",
         'button[title="Back to Top"]',
         'button[title$="Problem"]',
+        "#lang",
+        "#option",
+        'input[type="file"]',
     ].join(", ");
 
     const isLight = (color) => {
@@ -23,19 +27,20 @@ export function findLightSurfaces() {
     };
 
     const elements = new Set();
-    document.querySelectorAll(ADDED).forEach((root) => {
+    document.querySelectorAll(CHECKED).forEach((root) => {
         [root, ...root.querySelectorAll("*")].forEach((element) => elements.add(element));
     });
 
     const light = [];
     for (const element of elements) {
-        const style = getComputedStyle(element);
+        const file = element.localName === "input" && element.type === "file";
+        const style = getComputedStyle(element, file ? "::file-selector-button" : null);
         const checkbox = element.localName === "input" && element.type === "checkbox";
         if (checkbox ? style.colorScheme.includes("dark") : !isLight(style.backgroundColor)) continue;
         light.push(
-            [element.localName, ...element.classList].join(".") +
+            [element.localName + (element.id ? `#${element.id}` : ""), ...element.classList].join(".") +
                 (element.title ? ` "${element.title}"` : "") +
-                (checkbox ? " (light checkbox)" : ` ${style.backgroundColor}`)
+                (checkbox ? " (light checkbox)" : `${file ? " button" : ""} ${style.backgroundColor}`)
         );
     }
     return [...new Set(light)];

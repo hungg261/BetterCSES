@@ -294,6 +294,7 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         ["the problem list", "https://cses.fi/problemset/", ".ext-dashboard", ".ext-toc-list a"],
         ["a task page", "https://cses.fi/problemset/task/1083", ".nav.sidebar details li", null],
         ["a result page", "https://cses.fi/problemset/result/1000/", ".ext-copy-link", ".ext-copy-link"],
+        ["the submit page", "https://cses.fi/problemset/submit/1083/", "#code", null],
     ])("keeps its own text readable on %s when the theme changes", async (_name, url, ready, hovered) => {
         const { page } = await visit(url);
         await page.waitForSelector(ready);

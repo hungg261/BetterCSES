@@ -75,7 +75,13 @@ const STYLES = `
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
     ${DARK_MODE} #translate-container select,
     ${DARK_MODE} .ext-topic-sort,
-    ${DARK_MODE} .ext-flat-sort { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} .ext-flat-sort,
+    ${DARK_MODE} select#lang,
+    ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} #translate-container select:disabled,
+    ${DARK_MODE} select#lang:disabled,
+    ${DARK_MODE} select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); }
+    ${DARK_MODE} form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
     ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
     ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
     ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
