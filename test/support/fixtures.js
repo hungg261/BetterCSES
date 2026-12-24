@@ -108,6 +108,7 @@ export const STATEMENT = `<ul class="task-constraints"><li><b>Time limit:</b> 1.
 export const taskPage = ({ id = 1083, content = STATEMENT, withSidebar = true } = {}) =>
     problemFrame(id, content, withSidebar ? sidebar(id) : "");
 
+/** The form as the submit-page features find it, with its Option list already filled in. */
 export const submitForm = `<form method="post" enctype="multipart/form-data" action="/course/send.php">
 <input type="hidden" name="csrf_token" value="token-123">
 <input type="hidden" name="task" value="1083">
@@ -120,6 +121,55 @@ export const submitForm = `<form method="post" enctype="multipart/form-data" act
 </form>`;
 
 export const submitPage = ({ id = 1083, content = submitForm } = {}) => problemFrame(id, content, sidebar(id));
+
+// The submit form as the server sends it, which is what Quick Submit reads: no language is chosen
+// and the Option list is empty until the page's own script fills it in. The two literals are those of
+// a real page; checkSelects does what CSES's function of that name does.
+const serverSubmitForm = (id) => `<form action="/course/send.php" method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="token-123">
+<script>
+var type = [];
+type[${id}] = 0
+var options = {"C++":["C++11","C++17","C++20","C++23"],"Python2":["CPython2","PyPy2"],"Python3":["CPython3","PyPy3"],"Rust":[2018,2021]}
+var defaults = {"C++":"C++20","Python2":"PyPy2","Python3":"PyPy3","Rust":"2021"}
+var task = ${id}
+var optionsPopulated = null;
+function checkSelects() {
+    var option = document.getElementById("option");
+    var lang = document.getElementById("lang");
+    var optionInput = document.getElementById("optionInput");
+    if (lang.value in options) {
+        if (optionsPopulated != lang.value) {
+            option.innerHTML = "";
+            options[lang.value].forEach(function (name) { option.add(new Option(name)); });
+            option.value = defaults[lang.value];
+            optionsPopulated = lang.value;
+        }
+        optionInput.style.removeProperty("display");
+        option.disabled = false;
+    } else {
+        optionInput.style.display = "none";
+        option.disabled = true;
+    }
+}
+window.addEventListener("load", function () {
+    checkSelects();
+    document.getElementById("lang").addEventListener("change", checkSelects);
+}, false);
+</script>
+<p>Task: Missing Number<input type="hidden" name="task" value="${id}"></p>
+<p>Code: <input type="file" name="file"></p>
+<p>Language: <select name="lang" id="lang"><option value="">?</option>${["Assembly", "C", "C++", "Haskell", "Java", "Node.js", "Pascal", "Python3", "Ruby", "Rust", "Scala"]
+    .map((name) => `<option value="${name}">${name}</option>`)
+    .join("")}</select>
+<span id="optionInput" style="display: none;">Option: <select name="option" id="option"></select></span></p>
+<p><input type="submit" value="Submit"></p>
+<input type="hidden" name="type" value="course">
+<input type="hidden" name="target" value="problemset">
+</form>
+<script>checkSelects();</script>`;
+
+export const serverSubmitPage = ({ id = 1083 } = {}) => problemFrame(id, serverSubmitForm(id), sidebar(id));
 
 export const resultPage = ({ actionBar = true, code = true } = {}) =>
     page(

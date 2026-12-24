@@ -1102,6 +1102,39 @@ ${sortOptionsHtml("\n")}
   ]);
   var getSourceFileName = (language) => FILE_NAMES.get(language) ?? "code.cpp";
 
+  // src/core/submit-options.js
+  var isName = (value) => typeof value === "string" || typeof value === "number";
+  var readObject = (script, name) => {
+    var _a;
+    const literal = (_a = script.match(new RegExp(`^\\s*var ${name} = (\\{.*\\});?\\s*$`, "m"))) == null ? void 0 : _a[1];
+    if (!literal) return null;
+    try {
+      return (
+        /** @type {Record<string, unknown>} */
+        JSON.parse(literal)
+      );
+    } catch {
+      return null;
+    }
+  };
+  var parseSubmitOptions = (script) => {
+    const options = readObject(script, "options");
+    const defaults = readObject(script, "defaults");
+    if (!options || !defaults) return null;
+    const byLanguage = /* @__PURE__ */ new Map();
+    for (const [language, list] of Object.entries(options)) {
+      if (!Array.isArray(list) || !list.every(isName)) return null;
+      const names = list.map(String);
+      const preferred = String(defaults[language]);
+      byLanguage.set(language, {
+        options: names,
+        defaultOption: names.includes(preferred) ? preferred : names[0] ?? null
+      });
+    }
+    return byLanguage;
+  };
+  var isLanguageLocked = (script, problemId) => new RegExp(`\\btype\\[${problemId}\\]\\s*=\\s*1\\b`).test(script);
+
   // src/data/submission-client.js
   var SUBMIT_URL = "/course/send.php";
   var buildSubmissionForm = ({ csrfToken, problemId, language, option, file }) => {
@@ -1115,7 +1148,33 @@ ${sortOptionsHtml("\n")}
     form.append("file", file, getSourceFileName(language));
     return form;
   };
-  var createSubmissionClient = ({ fetch: fetch2 }) => ({
+  var readSubmitForm = (page, problemId) => {
+    var _a;
+    const form = page.querySelector(`form[action="${SUBMIT_URL}"]`);
+    const csrfToken = (
+      /** @type {HTMLInputElement | null | undefined} */
+      (_a = form == null ? void 0 : form.querySelector('input[name="csrf_token"]')) == null ? void 0 : _a.value
+    );
+    const script = Array.from(page.querySelectorAll("script:not([src])"), (element) => element.textContent).join("\n");
+    const optionsByLanguage = parseSubmitOptions(script);
+    if (!form || !csrfToken || !optionsByLanguage || isLanguageLocked(script, problemId)) return null;
+    const entries = (
+      /** @type {HTMLOptionElement[]} */
+      Array.from(form.querySelectorAll("#lang option"))
+    );
+    const languages = entries.map(({ value, textContent }) => ({
+      value,
+      label: (textContent == null ? void 0 : textContent.trim()) ?? "",
+      ...optionsByLanguage.get(value) ?? { options: [], defaultOption: null }
+    }));
+    return languages.some(({ value }) => value) ? { csrfToken, languages } : null;
+  };
+  var createSubmissionClient = ({ fetch: fetch2, parseHtml }) => ({
+    loadForm: async (problemId) => {
+      const response = await fetch2(`/problemset/submit/${problemId}/`);
+      if (!response.ok) return null;
+      return readSubmitForm(parseHtml(await response.text()), problemId);
+    },
     submit: (submission) => fetch2(SUBMIT_URL, { method: "POST", body: buildSubmissionForm(submission) })
   });
 
@@ -1158,7 +1217,10 @@ ${sortOptionsHtml("\n")}
       }),
       preferences: createPreferencesRepository(chrome.storage.local),
       translator: createTranslationClient({ fetch: request }),
-      submissions: createSubmissionClient({ fetch: request })
+      submissions: createSubmissionClient({
+        fetch: request,
+        parseHtml: (html) => new DOMParser().parseFromString(html, "text/html")
+      })
     };
   };
 

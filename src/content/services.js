@@ -30,6 +30,9 @@ export const createServices = (window) => {
         }),
         preferences: createPreferencesRepository(chrome.storage.local),
         translator: createTranslationClient({ fetch: request }),
-        submissions: createSubmissionClient({ fetch: request }),
+        submissions: createSubmissionClient({
+            fetch: request,
+            parseHtml: (html) => new DOMParser().parseFromString(html, "text/html"),
+        }),
     };
 };

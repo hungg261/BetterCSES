@@ -65,8 +65,29 @@ export interface Submission {
     file: Blob;
 }
 
+export interface SubmitLanguage {
+    value: string;
+    label: string;
+    /** Choices of the Option field, empty when the language has none. */
+    options: string[];
+    defaultOption: string | null;
+}
+
+/** What the submit page of one problem offers. */
+export interface SubmitForm {
+    csrfToken: string;
+    languages: SubmitLanguage[];
+}
+
 export interface SubmissionClient {
+    /** null when the page is not there, as for a signed-out visitor, or cannot be read. */
+    loadForm(problemId: string): Promise<SubmitForm | null>;
     submit(submission: Submission): Promise<Response>;
+}
+
+export interface DraftRepository {
+    load(problemId: string): string;
+    save(problemId: string, code: string): void;
 }
 
 /** Everything the content-script features need from the outside world. */
