@@ -18,7 +18,9 @@ describe("getRoutes", () => {
         ["https://cses.fi/problemset/result/1/", ["sharedCode"]],
         ["https://cses.fi/paste/abc/", ["sharedCode"]],
         ["https://cses.fi/", []],
-        ["https://cses.fi/problemset/#topic-1", []],
+        ["https://cses.fi/problemset/#topic-1", ["problemList"]],
+        ["https://cses.fi/problemset/task/1068#topic-1", ["problem", "task"]],
+        ["https://cses.fi/problemset/?next=/task/1", ["problemList"]],
     ])("%s", (url, expected) => {
         expect(active(url)).toEqual(expected);
     });

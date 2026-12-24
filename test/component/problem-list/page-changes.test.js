@@ -1,5 +1,6 @@
 // Headings, dashboard, table of contents and the flat list.
 
+import { scrollToLinkedTopic } from "../../../src/features/problem-list/toc.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDashboard } from "../../../src/features/problem-list/dashboard.js";
 import { enhanceProblemList } from "../../../src/features/problem-list/index.js";
@@ -9,6 +10,7 @@ import { usePage } from "../../support/page.js";
 
 const enhance = () =>
     enhanceProblemList({
+        window,
         document,
         metadata: { getTags: vi.fn(), getTips: vi.fn() },
         confirm: vi.fn(),
@@ -99,6 +101,30 @@ describe("enhanceProblemList on unusual pages", () => {
 
         expect($("#topic-1")).not.toBeNull();
         expect($(".ext-dashboard")).toBeNull();
+    });
+});
+
+describe("scrollToLinkedTopic", () => {
+    const open = (hash, navigation) => {
+        usePage('<h2 id="topic-3">Trees</h2><h2 id="other">Other</h2>');
+        const scrolled = [];
+        document.querySelectorAll("h2").forEach((heading) => (heading.scrollIntoView = () => scrolled.push(heading.id)));
+        const entries = navigation ? [{ type: navigation }] : [];
+        const window = { location: { hash }, performance: { getEntriesByType: () => entries } };
+        scrollToLinkedTopic({ window, document });
+        return scrolled;
+    };
+
+    it.each(["navigate", undefined])("goes to the linked topic on a new visit (%s)", (navigation) => {
+        expect(open("#topic-3", navigation)).toEqual(["topic-3"]);
+    });
+
+    it.each(["reload", "back_forward"])("leaves the position to the browser on %s", (navigation) => {
+        expect(open("#topic-3", navigation)).toEqual([]);
+    });
+
+    it.each(["", "#other", "#topic-99", "#topic-3x"])("does nothing for %o", (hash) => {
+        expect(open(hash, "navigate")).toEqual([]);
     });
 });
 

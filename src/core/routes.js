@@ -3,13 +3,17 @@
  *
  * @param {string} url full page URL
  */
-export const getRoutes = (url) => ({
-    submit: url.includes("/submit"),
-    problem: url.includes("/task/") || url.includes("/view/") || url.includes("/stats/"),
-    task: url.includes("/task/"),
-    problemList: url.endsWith("/problemset/") || url.endsWith("/problemset") || url.includes("/list"),
-    sharedCode: url.includes("/result/") || url.includes("/paste/"),
-});
+export const getRoutes = (url) => {
+    // Only the path says what the page is: the "#topic-3" left by the table of contents must not.
+    const { pathname } = new URL(url);
+    return {
+        submit: pathname.includes("/submit"),
+        problem: pathname.includes("/task/") || pathname.includes("/view/") || pathname.includes("/stats/"),
+        task: pathname.includes("/task/"),
+        problemList: pathname.endsWith("/problemset/") || pathname.endsWith("/problemset") || pathname.includes("/list"),
+        sharedCode: pathname.includes("/result/") || pathname.includes("/paste/"),
+    };
+};
 
 /**
  * @param {string} pathname

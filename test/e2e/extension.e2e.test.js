@@ -96,9 +96,9 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     });
 
-    async function visit(url) {
-        const page = await browser.newPage();
-        openPages.push(page);
+    async function visit(url, existing) {
+        const page = existing ?? (await browser.newPage());
+        if (!existing) openPages.push(page);
         const session = { page, requests: [], dialogs: [], errors: [], posts: [] };
 
         await page.setRequestInterception(true);
@@ -163,6 +163,21 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         await Promise.all([page.waitForNavigation(), page.click(".ext-tag-controls button:nth-of-type(2)")]);
         expect(page.url()).toBe("https://cses.fi/problemset/task/1083");
         expect(dialogs).toEqual(["Randomly selected: [1083] Missing Number\n\nOpen this problem?"]);
+        expect(errors).toEqual([]);
+    });
+
+    it("opens a table-of-contents address at its topic, with the dashboard", async () => {
+        const page = await browser.newPage();
+        openPages.push(page);
+        // Short enough for the linked topic to start below the fold.
+        await page.setViewport({ width: 800, height: 150 });
+        const { errors } = await visit("https://cses.fi/problemset/#topic-2", page);
+        await page.waitForSelector(".ext-dashboard");
+
+        await page.waitForFunction(() => {
+            const { top } = document.getElementById("topic-2").getBoundingClientRect();
+            return window.scrollY > 0 && top > -1 && top < window.innerHeight;
+        });
         expect(errors).toEqual([]);
     });
 

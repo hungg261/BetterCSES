@@ -2,13 +2,16 @@
 "use strict";
 (() => {
   // src/core/routes.js
-  var getRoutes = (url) => ({
-    submit: url.includes("/submit"),
-    problem: url.includes("/task/") || url.includes("/view/") || url.includes("/stats/"),
-    task: url.includes("/task/"),
-    problemList: url.endsWith("/problemset/") || url.endsWith("/problemset") || url.includes("/list"),
-    sharedCode: url.includes("/result/") || url.includes("/paste/")
-  });
+  var getRoutes = (url) => {
+    const { pathname } = new URL(url);
+    return {
+      submit: pathname.includes("/submit"),
+      problem: pathname.includes("/task/") || pathname.includes("/view/") || pathname.includes("/stats/"),
+      task: pathname.includes("/task/"),
+      problemList: pathname.endsWith("/problemset/") || pathname.endsWith("/problemset") || pathname.includes("/list"),
+      sharedCode: pathname.includes("/result/") || pathname.includes("/paste/")
+    };
+  };
   var getProblemId = (pathname) => {
     var _a;
     return ((_a = pathname.match(/\/(?:task|submit|view|stats|hack|result)\/(\d+)/)) == null ? void 0 : _a[1]) ?? null;
@@ -625,6 +628,17 @@ Open this problem?`;
     section.append(createElement(document2, "summary", { className: "ext-summary", text: "Table of Contents" }), list);
     return section;
   };
+  var scrollToLinkedTopic = ({ window: window2, document: document2 }) => {
+    var _a;
+    const { hash } = window2.location;
+    if (!/^#topic-\d+$/.test(hash)) return;
+    const [navigation] = (
+      /** @type {PerformanceNavigationTiming[]} */
+      window2.performance.getEntriesByType("navigation")
+    );
+    if (navigation && navigation.type !== "navigate") return;
+    (_a = document2.getElementById(hash.slice(1))) == null ? void 0 : _a.scrollIntoView();
+  };
 
   // src/features/problem-list/topic-headings.js
   var SORT_SELECT_STYLE = "margin-left:10px; font-size: 0.6em; font-weight: normal; vertical-align: middle; cursor: pointer;";
@@ -686,6 +700,7 @@ ${sortOptionsHtml("\n")}
       content.insertBefore(tableOfContents, firstHeading);
     }
     bindFlattenToggle({ document: document2, checkbox, dashboard, tableOfContents, flatList });
+    scrollToLinkedTopic(deps);
   };
 
   // src/features/problem-navigation.js
