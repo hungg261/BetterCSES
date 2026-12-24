@@ -224,8 +224,10 @@
       if (stored.language) language.value = stored.language;
       language.dispatchEvent(new Event("change"));
       setTimeout(() => {
-        if (stored.option) option.value = stored.option;
-        language.dispatchEvent(new Event("change"));
+        const offered = Array.from(option.options).some(({ value }) => value === stored.option);
+        if (!stored.option || !offered) return;
+        option.value = stored.option;
+        option.dispatchEvent(new Event("change"));
       }, STEP_MS);
     }, STEP_MS);
   };

@@ -18,14 +18,39 @@ describe("language cache", () => {
     it("applies the language first and the option after it", async () => {
         vi.useFakeTimers();
         const changes = [];
-        document.querySelector("#lang").addEventListener("change", () => changes.push(value("#lang")));
+        for (const selector of ["#lang", "#option"]) {
+            document.querySelector(selector).addEventListener("change", () => changes.push(value(selector)));
+        }
         restoreLanguageSelection({ document, preferences: preferences({ language: "Python3", option: "C++20" }) });
 
         await vi.advanceTimersByTimeAsync(300);
         expect([value("#lang"), value("#option")]).toEqual(["Python3", "C++17"]);
         await vi.advanceTimersByTimeAsync(300);
         expect(value("#option")).toBe("C++20");
-        expect(changes).toEqual(["Python3", "Python3"]);
+        expect(changes).toEqual(["Python3", "C++20"]);
+    });
+
+    it("keeps the restored option on a page that rebuilds the list when the language changes", async () => {
+        vi.useFakeTimers();
+        const option = document.querySelector("#option");
+        document.querySelector("#lang").addEventListener("change", () => {
+            option.innerHTML = '<option value="CPython3" selected>CPython3</option><option value="PyPy3">PyPy3</option>';
+        });
+        restoreLanguageSelection({ document, preferences: preferences({ language: "Python3", option: "PyPy3" }) });
+        await vi.advanceTimersByTimeAsync(600);
+
+        expect(value("#option")).toBe("PyPy3");
+    });
+
+    it("leaves the selector alone when the saved option is not offered", async () => {
+        vi.useFakeTimers();
+        const changed = vi.fn();
+        document.querySelector("#option").addEventListener("change", changed);
+        restoreLanguageSelection({ document, preferences: preferences({ language: "Python3", option: "C++98" }) });
+        await vi.advanceTimersByTimeAsync(600);
+
+        expect(value("#option")).toBe("C++17");
+        expect(changed).not.toHaveBeenCalled();
     });
 
     it("keeps the page defaults when nothing is stored", async () => {

@@ -57,10 +57,9 @@ describe("submit page", () => {
         await page.advance(300);
         expect(page.$("#option").value).toBe("C++20");
 
-        // The second step re-announces the language, not the option.
         expect(page.log).toEqual([
             ["storage.set", { language: "Python3" }],
-            ["storage.set", { language: "Python3" }],
+            ["storage.set", { option: "C++20" }],
         ]);
     });
 
@@ -68,10 +67,7 @@ describe("submit page", () => {
         const page = await openSubmit();
         await page.advance(600);
 
-        expect(page.log).toEqual([
-            ["storage.set", { language: "C++" }],
-            ["storage.set", { language: "C++" }],
-        ]);
+        expect(page.log).toEqual([["storage.set", { language: "C++" }]]);
     });
 
     it("remembers what the user selects", async () => {
