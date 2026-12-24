@@ -44,6 +44,8 @@ npm run check      # build, lint, type-check and every test
 
 Tests live in `test/`: `unit` and `component` exercise `src/`; `characterization` runs the built scripts in jsdom; `e2e` loads the extension into an installed Chrome with the network sandboxed (set `CHROME_PATH` if it is not found; skipped when there is none). Do not update snapshots (`-u`) unless a change in behaviour is intended.
 
+GitHub Actions runs `npm run check` on every push and pull request, and fails when `js/` was not rebuilt from `src/`.
+
 Run tests through the npm scripts rather than `npx vitest`: on Windows, Vitest fails when the drive letter is lowercase (as in many VS Code terminals), and `scripts/vitest.mjs` works around that.
 
 `database/tags.json` and `database/tips.json` are downloaded from the `master` branch by installed extensions: do not move them.

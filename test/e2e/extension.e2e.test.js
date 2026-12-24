@@ -3,7 +3,8 @@
 // from fixtures, so nothing ever reaches cses.fi, GitHub or Google.
 //
 // EXT_DIR      extension directory to load (default: repository root)
-// CHROME_PATH  browser executable (default: the usual install locations)
+// CHROME_PATH  browser executable (default: the usual install locations). Without a browser the
+//              suite is skipped, but a CHROME_PATH that does not exist is an error.
 
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -20,8 +21,11 @@ const EXT_DIR = process.env.EXT_DIR
     ? resolve(process.env.EXT_DIR)
     : resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
+const { CHROME_PATH } = process.env;
+if (CHROME_PATH && !existsSync(CHROME_PATH)) throw new Error(`CHROME_PATH does not exist: ${CHROME_PATH}`);
+
 const CHROME = [
-    process.env.CHROME_PATH,
+    CHROME_PATH,
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
