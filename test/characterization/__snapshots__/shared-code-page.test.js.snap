@@ -48,7 +48,7 @@ exports[`paste page > adds its own copy bar when there is no action bar 1`] = `
     "Submission details"
   " "
   <div style="display: flex; font-family: sans-serif; font-size: 0.9em; justify-content: flex-end; margin-bottom: 8px">
-    <a style="color: rgb(0, 102, 204); cursor: pointer; font-weight: bold">
+    <a class="ext-copy-link" style="color: rgb(0, 102, 204); cursor: pointer; font-weight: bold">
       "Copy to clipboard"
   <pre class="prettyprint">
     "#include <iostream>\\nint main() {}\\n"
@@ -82,7 +82,7 @@ exports[`result page > adds its own copy bar when there is no action bar 1`] = `
     "Submission details"
   " "
   <div style="display: flex; font-family: sans-serif; font-size: 0.9em; justify-content: flex-end; margin-bottom: 8px">
-    <a style="color: rgb(0, 102, 204); cursor: pointer; font-weight: bold">
+    <a class="ext-copy-link" style="color: rgb(0, 102, 204); cursor: pointer; font-weight: bold">
       "Copy to clipboard"
   <pre class="prettyprint">
     "#include <iostream>\\nint main() {}\\n"

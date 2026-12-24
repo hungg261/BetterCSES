@@ -30,7 +30,7 @@ export const addCopySubmissionButton = ({ document, copyText }) => {
         return;
     }
 
-    const link = createElement(document, "a", { text: IDLE_TEXT });
+    const link = createElement(document, "a", { className: "ext-copy-link", text: IDLE_TEXT });
     Object.assign(link.style, { cursor: "pointer", fontWeight: "bold", color: "#0066cc" });
     bindCopyButton({ ...copyOptions, trigger: link });
 

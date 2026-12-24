@@ -34,8 +34,13 @@ export const TOPICS = [
     },
 ];
 
+// The two theme stylesheets every page links, in their light-mode state.
+const THEME_LINKS =
+    '<link rel="stylesheet " type="text/css" href="/cses.css?1" id="styles">' +
+    '<link rel="stylesheet alternate" type="text/css" href="/cses-dark.css?1" id="styles-dark">';
+
 const page = (title, body) =>
-    `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title></head>` +
+    `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title>${THEME_LINKS}</head>` +
     `<body class="with-sidebar norm-width">${body}</body></html>`;
 
 const taskItem = ([id, name, detail, score]) =>

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { REMOTE_TAGS, REMOTE_TIPS, listPage, resultPage, submitPage, taskPage } from "../support/fixtures.js";
+import { findLowContrastText } from "../support/low-contrast.js";
 import { serializeDom } from "../support/serialize-dom.js";
 
 const EXT_DIR = process.env.EXT_DIR
@@ -30,6 +31,15 @@ const CHROME = [
 const CORS = { "Access-Control-Allow-Origin": "*" };
 const json = (data) => ({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(data) });
 const html = (body) => ({ status: 200, contentType: "text/html; charset=utf-8", body });
+const css = (body) => ({ status: 200, contentType: "text/css", body });
+
+// Stand-ins for CSES's two themes, with just the declarations that reach the extension's text.
+const STYLESHEETS = {
+    "/cses.css": "body{background:#fff;color:#000}",
+    "/cses-dark.css":
+        "body{background:#181818;color:#fff}a:link{color:#5cafff}a:visited{color:#93c3f2}a:hover{color:#fff}" +
+        'input[type="submit"],button{color:#fff;background:#303030}textarea{color:#fff;background:#181818}',
+};
 
 function answer(url) {
     const { hostname, pathname, searchParams } = new URL(url);
@@ -41,10 +51,12 @@ function answer(url) {
         return json([[[`[vi] ${text}`, text]]]);
     }
     if (hostname !== "cses.fi") return null;
+    if (pathname in STYLESHEETS) return css(STYLESHEETS[pathname]);
 
     const problem = pathname.match(/^\/problemset\/(task|submit)\/(\d+)/);
     if (problem?.[1] === "task") return html(taskPage({ id: Number(problem[2]) }));
     if (problem?.[1] === "submit") return html(submitPage({ id: Number(problem[2]) }));
+    if (pathname === "/problemset/result/1000/") return html(resultPage({ actionBar: false }));
     if (pathname.startsWith("/problemset/result/")) return html(resultPage());
     if (pathname === "/problemset/") return html(listPage());
     if (pathname === "/course/send.php") return html("<!DOCTYPE html><body>received</body>");
@@ -93,7 +105,9 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
             const target = request.url();
             if (target.startsWith("chrome-extension://")) return request.continue();
             if (target.endsWith("/favicon.ico")) return request.respond({ status: 404 });
-            session.requests.push(`${request.method()} ${target.replaceAll(extensionId, "<id>")}`);
+            if (request.resourceType() !== "stylesheet") {
+                session.requests.push(`${request.method()} ${target.replaceAll(extensionId, "<id>")}`);
+            }
             if (request.method() === "POST") session.posts.push((await request.fetchPostData()) ?? "");
             const response = answer(target);
             return response ? request.respond(response) : request.abort();
@@ -218,6 +232,49 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         await waitForText(page, ".content .nav li:last-child a", "Copied! :)");
         expect(await clipboard(page)).toMatchSnapshot("clipboard");
         expect(errors).toEqual([]);
+    });
+
+    /** Flips the stylesheets the way CSES's own theme toggle does. */
+    const switchTheme = async (page, theme) => {
+        const [on, off] = theme === "dark" ? ["styles-dark", "styles"] : ["styles", "styles-dark"];
+        await page.evaluate(
+            (enabled, disabled) => {
+                document.getElementById(enabled).setAttribute("rel", "stylesheet");
+                document.getElementById(disabled).setAttribute("rel", "stylesheet alternate");
+            },
+            on,
+            off
+        );
+        const background = theme === "dark" ? "rgb(24, 24, 24)" : "rgb(255, 255, 255)";
+        await page.waitForFunction((c) => getComputedStyle(document.body).backgroundColor === c, {}, background);
+    };
+
+    it.each([
+        ["the problem list", "https://cses.fi/problemset/", ".ext-dashboard", ".ext-toc-list a"],
+        ["a task page", "https://cses.fi/problemset/task/1083", ".nav.sidebar details + *, .ext-pre-wrapper", null],
+        ["a result page", "https://cses.fi/problemset/result/1000/", ".ext-copy-link", ".ext-copy-link"],
+    ])("keeps its own text readable on %s when the theme changes", async (_name, url, ready, hovered) => {
+        const { page } = await visit(url);
+        await page.waitForSelector(ready);
+        if (await page.$(".ext-tag-browser")) {
+            await page.click(".ext-tag-browser > summary");
+            await page.waitForSelector(".ext-tag-option");
+        }
+        await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+        const unreadable = async () => {
+            const found = await page.evaluate(findLowContrastText);
+            if (hovered) {
+                await page.hover(hovered);
+                found.push(...(await page.evaluate(findLowContrastText)));
+            }
+            return found;
+        };
+
+        expect(await unreadable()).toEqual([]);
+        await switchTheme(page, "dark");
+        expect(await unreadable()).toEqual([]);
+        await switchTheme(page, "light");
+        expect(await unreadable()).toEqual([]);
     });
 
     it("opens a problem from the popup", async () => {
