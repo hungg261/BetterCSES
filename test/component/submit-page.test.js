@@ -126,14 +126,24 @@ describe("submit button", () => {
         expect(navigate).not.toHaveBeenCalled();
     });
 
-    it("uploads the chosen file when the code box is empty, without blocking the form", async () => {
+    it("leaves a chosen file to the form, so that it is sent only once", async () => {
         const { submissions, native, click } = setup();
-        const file = new File(["print()"], "a.py");
-        choose(file);
+        choose(new File(["print()"], "a.py"));
         await click();
 
-        expect(submissions.submit.mock.calls[0][0].file).toBe(file);
+        expect(submissions.submit).not.toHaveBeenCalled();
         expect(native).toHaveBeenCalledOnce();
+    });
+
+    it("sends only the pasted code when a file is chosen as well", async () => {
+        const { submissions, native, click, type } = setup();
+        choose(new File(["print()"], "a.py"));
+        type("int main() {}");
+        await click();
+
+        expect(submissions.submit).toHaveBeenCalledOnce();
+        await expect(submissions.submit.mock.calls[0][0].file.text()).resolves.toBe("int main() {}");
+        expect(native).not.toHaveBeenCalled();
     });
 
     it("leaves an empty form to the browser", async () => {

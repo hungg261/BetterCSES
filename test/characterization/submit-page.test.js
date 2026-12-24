@@ -119,15 +119,12 @@ describe("submit page", () => {
         expect(kinds(page)).toEqual(["fetch"]);
     });
 
-    // Existing behaviour, kept on purpose: with a chosen file and an empty code box the file is
-    // uploaded by the extension and the form is submitted by the browser as well.
-    it("uploads a chosen file and still lets the form submit", async () => {
+    it("sends a chosen file once, through the form itself", async () => {
         const page = await openSubmit();
         attachFile(page, "solution.py", "print(1)");
         await page.click(submitButton);
 
-        expect(kinds(page).sort()).toEqual(["fetch", "native form submit", "navigate"]);
-        expect(posts(page)[0][3].at(-1)).toEqual(["file", { name: "code.cpp", type: "text/x-python", text: "print(1)" }]);
+        expect(kinds(page)).toEqual(["native form submit"]);
     });
 
     it("leaves an empty submission to the browser", async () => {

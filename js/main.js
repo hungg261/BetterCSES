@@ -138,19 +138,12 @@
       });
     };
     button.addEventListener("click", (event) => {
-      var _a, _b, _c;
+      var _a;
       const code = (
         /** @type {HTMLTextAreaElement | null} */
         (_a = queryElement(document2, "#code")) == null ? void 0 : _a.value
       );
-      if (!code) {
-        const chosen = (
-          /** @type {HTMLInputElement | null} */
-          (_c = (_b = queryElement(document2, "input[type='file']")) == null ? void 0 : _b.files) == null ? void 0 : _c[0]
-        );
-        if (chosen) upload(chosen);
-        return;
-      }
+      if (!code) return;
       upload(new Blob([code], { type: "text/plain" }));
       event.preventDefault();
     });

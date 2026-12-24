@@ -5,9 +5,10 @@
 // EXT_DIR      extension directory to load (default: repository root)
 // CHROME_PATH  browser executable (default: the usual install locations)
 
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -108,7 +109,14 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
             if (request.resourceType() !== "stylesheet") {
                 session.requests.push(`${request.method()} ${target.replaceAll(extensionId, "<id>")}`);
             }
-            if (request.method() === "POST") session.posts.push((await request.fetchPostData()) ?? "");
+            // Only the extension's own uploads are read: asking Chrome for the body of a form that
+            // carries a file never gets an answer.
+            if (request.method() === "POST" && !request.isNavigationRequest()) {
+                session.posts.push((await request.fetchPostData()) ?? "");
+            }
+            // Like a real server, take a moment over uploads. Otherwise the reply to a background
+            // upload can cancel the form's own submission before it is sent, hiding a double upload.
+            if (request.method() === "POST") await sleep(500);
             const response = answer(target);
             return response ? request.respond(response) : request.abort();
         });
@@ -220,6 +228,19 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         expect(page.url()).toBe("https://cses.fi/course/send.php");
         const body = posts[0].replace(/-+WebKitFormBoundary\w+/g, "--boundary").replace(/\r\n/g, "\n");
         expect(body).toMatchSnapshot("multipart body");
+        expect(errors).toEqual([]);
+    });
+
+    it("submits a chosen file exactly once", async () => {
+        const solution = join(profile, "solution.py");
+        writeFileSync(solution, "print(1)\n");
+        const { page, requests, errors } = await visit("https://cses.fi/problemset/submit/1083/");
+        await page.waitForSelector("#code");
+
+        await (await page.$("input[type='file']")).uploadFile(solution);
+        await Promise.all([page.waitForNavigation(), page.click("input[type='submit']")]);
+
+        expect(requests.filter((request) => request.startsWith("POST"))).toEqual(["POST https://cses.fi/course/send.php"]);
         expect(errors).toEqual([]);
     });
 
