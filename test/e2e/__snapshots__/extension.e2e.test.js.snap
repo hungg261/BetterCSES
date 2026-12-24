@@ -94,7 +94,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
             <div class="ext-pre-header">
               <span>
                 "Input"
-              <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+              <button style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
                 "Copy"
             <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
               "5\\n2 3 1 5\\n"
@@ -106,7 +106,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
             <div class="ext-pre-header">
               <span>
                 "Output"
-              <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+              <button style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
                 "Copy"
             <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
               "4\\n"
@@ -118,7 +118,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
             <div class="ext-pre-header">
               <span>
                 "Data"
-              <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+              <button style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
                 "Copy"
             <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
               "raw data"
@@ -237,7 +237,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
       <div class="ext-pre-header">
         <span>
           "Input"
-        <button prop:focused style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+        <button prop:focused style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
           "Copied!"
       <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
         "5\\n2 3 1 5\\n"
@@ -249,7 +249,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
       <div class="ext-pre-header">
         <span>
           "Output"
-        <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+        <button style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
           "Copy"
       <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
         "4\\n"
@@ -261,7 +261,7 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
       <div class="ext-pre-header">
         <span>
           "Data"
-        <button style="background: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
+        <button style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
           "Copy"
       <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
         "raw data""

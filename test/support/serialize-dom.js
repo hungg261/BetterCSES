@@ -19,7 +19,13 @@ export function serializeDom(target) {
         const tag = element.localName;
         const attributes = Array.from(element.attributes, ({ name, value }) => {
             if (name !== "style") return `${name}="${value}"`;
-            const declarations = value.split(";").map((part) => part.trim()).filter(Boolean).sort();
+            // Chrome versions write a transparent `background` back in two ways, so record one.
+            const declarations = value
+                .split(";")
+                .map((part) => part.trim())
+                .filter(Boolean)
+                .map((part) => (part === "background: transparent" ? "background: none" : part))
+                .sort();
             return `style="${declarations.join("; ")}"`;
         });
         if (tag === "input" && element.type === "checkbox" && element.checked) attributes.push("prop:checked");

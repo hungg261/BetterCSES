@@ -31,6 +31,9 @@ jobs:
 
       - run: npm ci
 
+      # The browser tests depend on it, and the runner image moves on by itself.
+      - run: google-chrome --version
+
       # `npm run check` rebuilds js/ before testing it, so a stale committed bundle is caught here.
       - name: Check that js/ was built from src/
         run: npm run build -- --check
