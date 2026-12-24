@@ -6,6 +6,15 @@ export default defineConfig({
             { test: { name: "unit", include: ["test/unit/**/*.test.js"], environment: "node" } },
             {
                 test: {
+                    name: "component",
+                    include: ["test/component/**/*.test.js"],
+                    environment: "jsdom",
+                    environmentOptions: { jsdom: { url: "https://cses.fi/problemset/" } },
+                    setupFiles: ["test/support/inner-text.js"],
+                },
+            },
+            {
+                test: {
                     name: "characterization",
                     include: ["test/characterization/**/*.test.js"],
                     environment: "node",

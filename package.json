@@ -10,9 +10,12 @@
         "build": "node scripts/build.mjs",
         "lint": "eslint .",
         "typecheck": "tsc -p jsconfig.json",
-        "test:unit": "vitest run --project unit",
+        "test": "vitest run --project unit --project component --project characterization",
+        "test:unit": "vitest run --project unit --project component",
         "test:characterization": "vitest run --project characterization",
-        "test:e2e": "vitest run --project e2e"
+        "test:e2e": "vitest run --project e2e",
+        "coverage": "vitest run --project unit --project component --coverage",
+        "check": "node scripts/check.mjs"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
