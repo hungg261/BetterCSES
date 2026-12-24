@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { REMOTE_TAGS, REMOTE_TIPS, listPage, resultPage, submitPage, taskPage } from "../support/fixtures.js";
+import { findLightSurfaces } from "../support/light-surfaces.js";
 import { findLowContrastText } from "../support/low-contrast.js";
 import { serializeDom } from "../support/serialize-dom.js";
 
@@ -291,7 +292,7 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
 
     it.each([
         ["the problem list", "https://cses.fi/problemset/", ".ext-dashboard", ".ext-toc-list a"],
-        ["a task page", "https://cses.fi/problemset/task/1083", ".nav.sidebar details + *, .ext-pre-wrapper", null],
+        ["a task page", "https://cses.fi/problemset/task/1083", ".nav.sidebar details li", null],
         ["a result page", "https://cses.fi/problemset/result/1000/", ".ext-copy-link", ".ext-copy-link"],
     ])("keeps its own text readable on %s when the theme changes", async (_name, url, ready, hovered) => {
         const { page } = await visit(url);
@@ -313,6 +314,7 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         expect(await unreadable()).toEqual([]);
         await switchTheme(page, "dark");
         expect(await unreadable()).toEqual([]);
+        expect(await page.evaluate(findLightSurfaces)).toEqual([]);
         await switchTheme(page, "light");
         expect(await unreadable()).toEqual([]);
     });

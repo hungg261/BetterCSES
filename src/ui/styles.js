@@ -73,6 +73,12 @@ const STYLES = `
     ${DARK_MODE} .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
     ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
+    ${DARK_MODE} #translate-container select,
+    ${DARK_MODE} .ext-topic-sort,
+    ${DARK_MODE} .ext-flat-sort { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
+    ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
+    ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
     @media (max-width: 600px) {
         .ext-unsolved-list, .ext-toc-list { columns: 1; }
         .ext-topic-sort { display: block; margin: 7px 0 0; }

@@ -63,7 +63,7 @@
     lineHeight: "38px"
   };
   var createFloatingButton = (document2, { symbol, title, onClick, style = {} }) => {
-    const button = createElement(document2, "button", { text: symbol });
+    const button = createElement(document2, "button", { className: "ext-floating-button", text: symbol });
     button.title = title;
     Object.assign(button.style, BASE_STYLE, style);
     button.addEventListener("click", onClick);
@@ -264,11 +264,11 @@
     fontSize: "0.9em",
     border: "1px solid #d1d5db"
   };
-  var createList = (document2, items, listStyle, itemStyle = {}) => {
+  var createList = (document2, items, listStyle, itemStyle = {}, itemClass = "") => {
     const list = createElement(document2, "ul");
     Object.assign(list.style, listStyle);
     items.forEach((text) => {
-      const item = createElement(document2, "li", { text });
+      const item = createElement(document2, "li", { className: itemClass, text });
       Object.assign(item.style, itemStyle);
       list.appendChild(item);
     });
@@ -286,7 +286,7 @@
     title: "Tags",
     titleMargin: "0.1em 0 0.5em 0",
     load: deps.metadata.getTags,
-    render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE)
+    render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE, "ext-tag-pill")
   });
   var addTipsSection = (deps) => addSection(deps, {
     title: "Tips",
@@ -983,6 +983,12 @@ ${sortOptionsHtml("\n")}
     ${DARK_MODE} .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
     ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
+    ${DARK_MODE} #translate-container select,
+    ${DARK_MODE} .ext-topic-sort,
+    ${DARK_MODE} .ext-flat-sort { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
+    ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
+    ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
     @media (max-width: 600px) {
         .ext-unsolved-list, .ext-toc-list { columns: 1; }
         .ext-topic-sort { display: block; margin: 7px 0 0; }

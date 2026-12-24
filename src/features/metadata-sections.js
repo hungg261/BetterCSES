@@ -22,12 +22,13 @@ const TAG_STYLE = {
  * @param {string[]} items
  * @param {Partial<CSSStyleDeclaration>} listStyle
  * @param {Partial<CSSStyleDeclaration>} [itemStyle]
+ * @param {string} [itemClass] what ui/styles.js needs to change inline colours in dark mode
  */
-const createList = (document, items, listStyle, itemStyle = {}) => {
+const createList = (document, items, listStyle, itemStyle = {}, itemClass = "") => {
     const list = createElement(document, "ul");
     Object.assign(list.style, listStyle);
     items.forEach((text) => {
-        const item = createElement(document, "li", { text });
+        const item = createElement(document, "li", { className: itemClass, text });
         Object.assign(item.style, itemStyle);
         list.appendChild(item);
     });
@@ -58,7 +59,7 @@ export const addTagsSection = (deps) =>
         title: "Tags",
         titleMargin: "0.1em 0 0.5em 0",
         load: deps.metadata.getTags,
-        render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE),
+        render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE, "ext-tag-pill"),
     });
 
 /** @param {Deps} deps */
