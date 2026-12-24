@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
     test: {
         projects: [
+            { test: { name: "unit", include: ["test/unit/**/*.test.js"], environment: "node" } },
             {
                 test: {
                     name: "characterization",
@@ -20,5 +21,6 @@ export default defineConfig({
                 },
             },
         ],
+        coverage: { include: ["src/**/*.js"], exclude: ["src/**/*.d.ts"], reporter: ["text"] },
     },
 });

@@ -7,6 +7,9 @@
         "node": ">=22.22"
     },
     "scripts": {
+        "lint": "eslint .",
+        "typecheck": "tsc -p jsconfig.json",
+        "test:unit": "vitest run --project unit",
         "test:characterization": "vitest run --project characterization",
         "test:e2e": "vitest run --project e2e"
     },
