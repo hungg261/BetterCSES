@@ -303,7 +303,7 @@ describe("problem list routing and unusual markup", () => {
         expect(page.$$(".ext-dashboard, .ext-toc")).toHaveLength(0);
     });
 
-    it("skips headings without a task list and hides later General sections", async () => {
+    it("skips headings without a task list and hides General sections", async () => {
         const html = `<!DOCTYPE html><body><div class="content">
 <h2>General</h2><ul class="task-list"><li class="text"><a href="/problemset/text/1">Intro</a></ul>
 <h2>Announcements</h2><p>none</p>

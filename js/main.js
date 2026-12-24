@@ -461,11 +461,11 @@
     const topics = [];
     const generalHeadings = [];
     headings.forEach((heading, headingIndex) => {
-      if (headingIndex === 0) return;
       if (heading.innerText.includes("General")) {
         generalHeadings.push(heading);
         return;
       }
+      if (headingIndex === 0) return;
       const taskList = findTaskList(heading);
       if (!taskList) return;
       const firstText = heading.childNodes[0].nodeValue;

@@ -399,7 +399,7 @@ exports[`extension loaded in Chrome > enhances the problem list: dashboard, sort
       <li>
         <a href="#topic-2">
           "Sorting and Searching"
-  <h2>
+  <h2 style="display: none">
     "General"
   <ul class="task-list" style="display: none">
     <li class="text">
@@ -576,9 +576,9 @@ exports[`extension loaded in Chrome > enhances the problem list: dashboard, sort
             <li>
               <a href="#topic-2">
                 "Sorting and Searching"
-        <h2>
+        <h2 style="display: none">
           "General"
-        <ul class="task-list">
+        <ul class="task-list" style="display: none">
           <li class="text">
             <a href="/problemset/text/2433">
               "Introduction"

@@ -67,6 +67,18 @@ describe("enhanced problem list", () => {
         expect($("#topic-1").style.display).toBe("");
     });
 
+    it("keeps the General section hidden, also after flattening the list and back", () => {
+        const general = () => {
+            const heading = $(".content > h2");
+            return [heading.textContent, heading.style.display, heading.nextElementSibling.style.display];
+        };
+        expect(general()).toEqual(["General", "none", "none"]);
+
+        $(".ext-setting-toggle input").click();
+        $(".ext-setting-toggle input").click();
+        expect(general()).toEqual(["General", "none", "none"]);
+    });
+
     it("keeps the flat list in step with its sort control", () => {
         $(".ext-setting-toggle input").click();
         change($(".ext-flat-sort"), "solvers");
@@ -84,15 +96,15 @@ describe("enhanceProblemList on unusual pages", () => {
         expect(document.body.innerHTML).toBe('<div class="content"><p>Maintenance</p></div>');
     });
 
-    it("hides later General sections together with their lists", () => {
-        usePage(`<div class="content"><h2>Start</h2><h2>General tips</h2><ul class="task-list"></ul>
-<h2>General news</h2><p>text</p></div>`);
+    it("hides General sections together with their lists, the first one included", () => {
+        usePage(`<div class="content"><h2>General</h2><ul class="task-list"></ul><h2>General tips</h2>
+<ul class="task-list"></ul><h2>General news</h2><p>text</p></div>`);
         enhance();
 
         const hidden = Array.from(document.querySelectorAll(".content > *"))
             .filter((el) => el.style.display === "none")
             .map((el) => el.textContent || el.className);
-        expect(hidden).toEqual(["General tips", "task-list", "General news"]);
+        expect(hidden).toEqual(["General", "task-list", "General tips", "task-list", "General news"]);
     });
 
     it("decorates topics but adds no dashboard without a content area", () => {

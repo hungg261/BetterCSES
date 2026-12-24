@@ -35,8 +35,8 @@ const parseProblem = (item, topic) => {
 };
 
 /**
- * The first <h2> of the page is never a topic. Headings mentioning "General" are reported
- * separately so that they can be hidden.
+ * Headings mentioning "General" are reported separately so that they can be hidden. The first
+ * <h2> of the page is never a topic.
  *
  * @param {Document} document
  */
@@ -48,11 +48,11 @@ export const parseProblemList = (document) => {
     const generalHeadings = [];
 
     headings.forEach((heading, headingIndex) => {
-        if (headingIndex === 0) return;
         if (heading.innerText.includes("General")) {
             generalHeadings.push(heading);
             return;
         }
+        if (headingIndex === 0) return;
         const taskList = findTaskList(heading);
         if (!taskList) return;
 

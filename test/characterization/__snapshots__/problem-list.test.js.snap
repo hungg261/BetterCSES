@@ -199,7 +199,7 @@ exports[`problem list page > flattens the list, sorts it and restores the topic 
       <li>
         <a href="#topic-2">
           "Sorting and Searching"
-  <h2>
+  <h2 style="display: none">
     "General"
   <ul class="task-list" style="display: none">
     <li class="text">
@@ -423,9 +423,9 @@ exports[`problem list page > flattens the list, sorts it and restores the topic 
       <li>
         <a href="#topic-2">
           "Sorting and Searching"
-  <h2>
+  <h2 style="display: none">
     "General"
-  <ul class="task-list" style="">
+  <ul class="task-list" style="display: none">
     <li class="text">
       <a href="/problemset/text/2433">
         "Introduction"
@@ -600,9 +600,9 @@ exports[`problem list page > renders the dashboard, table of contents and topic 
             <li>
               <a href="#topic-2">
                 "Sorting and Searching"
-        <h2>
+        <h2 style="display: none">
           "General"
-        <ul class="task-list">
+        <ul class="task-list" style="display: none">
           <li class="text">
             <a href="/problemset/text/2433">
               "Introduction"
@@ -734,7 +734,7 @@ exports[`problem list page > sorts one topic by solvers, AC rate and back to the
     <span class="task-score icon partial">"
 `;
 
-exports[`problem list routing and unusual markup > skips headings without a task list and hides later General sections 1`] = `
+exports[`problem list routing and unusual markup > skips headings without a task list and hides General sections 1`] = `
 "<body>
   <div class="content">
     " "
@@ -794,9 +794,9 @@ exports[`problem list routing and unusual markup > skips headings without a task
         <li>
           <a href="#topic-3">
             "Geometry"
-    <h2>
+    <h2 style="display: none">
       "General"
-    <ul class="task-list">
+    <ul class="task-list" style="display: none">
       <li class="text">
         <a href="/problemset/text/1">
           "Intro"
