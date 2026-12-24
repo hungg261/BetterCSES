@@ -1,3 +1,4 @@
+import { createServer } from "node:http";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchJsonWithFallback, fetchJsonWithTimeout } from "../../../src/data/http.js";
 
@@ -6,6 +7,9 @@ const ok = (data) => ({ ok: true, json: async () => data });
 /** A request that only ends when it is aborted. */
 const hangingFetch = (_url, init) =>
     new Promise((_resolve, reject) => init.signal.addEventListener("abort", () => reject(new Error("aborted"))));
+
+/** Headers arrive at once; the body only ends when the request is aborted. */
+const stallingBody = async (url, init) => ({ ok: true, json: () => hangingFetch(url, init) });
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -41,21 +45,28 @@ describe("fetchJsonWithTimeout", () => {
         await result;
     });
 
-    it("stops the clock once the headers have arrived", async () => {
-        let signal;
-        let finishBody;
-        const body = new Promise((resolve) => (finishBody = resolve));
-        const fetch = async (_url, init) => {
-            signal = init.signal;
-            return { ok: true, json: () => body };
-        };
+    it("counts the body towards the time limit", async () => {
+        const result = expect(fetchJsonWithTimeout(stallingBody, "u", 100)).rejects.toThrow("aborted");
+        await vi.advanceTimersByTimeAsync(100);
+        await result;
+    });
 
-        const result = fetchJsonWithTimeout(fetch, "u", 100);
-        await vi.advanceTimersByTimeAsync(1000);
-        finishBody({ late: true });
+    // The fakes above assume that aborting a request also interrupts a body being read.
+    it("gives up on a real body that stops arriving", async () => {
+        vi.useRealTimers();
+        const server = createServer((_request, response) => {
+            response.writeHead(200, { "content-type": "application/json" });
+            response.write('{"1": [');
+        });
+        await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
-        await expect(result).resolves.toEqual({ late: true });
-        expect(signal.aborted).toBe(false);
+        try {
+            const url = `http://127.0.0.1:${server.address().port}/`;
+            await expect(fetchJsonWithTimeout(fetch, url, 200)).rejects.toMatchObject({ name: "AbortError" });
+        } finally {
+            server.closeAllConnections();
+            server.close();
+        }
     });
 });
 
@@ -91,8 +102,11 @@ describe("fetchJsonWithFallback", () => {
         await expect(fetchJsonWithFallback(withRemote(remote), "remote", "local")).resolves.toEqual({ from: "local" });
     });
 
-    it("waits two seconds by default before giving up on the remote copy", async () => {
-        const fetch = withRemote(hangingFetch);
+    it.each([
+        ["headers", hangingFetch],
+        ["body", stallingBody],
+    ])("waits two seconds by default for the remote %s, then uses the local copy", async (_label, remote) => {
+        const fetch = withRemote(remote);
         const result = fetchJsonWithFallback(fetch, "remote", "local");
 
         await vi.advanceTimersByTimeAsync(1999);

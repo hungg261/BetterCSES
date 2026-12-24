@@ -1038,7 +1038,6 @@ ${sortOptionsHtml("\n")}
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch2(url, { signal: controller.signal });
-      clearTimeout(timer);
       if (!response.ok) throw new Error("HTTP error");
       return await response.json();
     } finally {

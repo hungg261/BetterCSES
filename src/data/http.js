@@ -1,7 +1,7 @@
 /** @typedef {import("../types").FetchLike} FetchLike */
 
 /**
- * The time limit applies until the response headers arrive.
+ * The time limit covers the whole request, up to the last byte of the body.
  *
  * @param {FetchLike} fetch
  * @param {string} url
@@ -13,7 +13,6 @@ export const fetchJsonWithTimeout = async (fetch, url, timeoutMs) => {
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
         const response = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
         if (!response.ok) throw new Error("HTTP error");
         return await response.json();
     } finally {
