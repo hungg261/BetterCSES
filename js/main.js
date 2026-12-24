@@ -1073,6 +1073,24 @@ ${sortOptionsHtml("\n")}
     return { getTags: createLookup("tags.json"), getTips: createLookup("tips.json") };
   };
 
+  // src/core/source-file.js
+  var FILE_NAMES = /* @__PURE__ */ new Map([
+    ["Assembly", "code.asm"],
+    ["C", "code.c"],
+    ["C++", "code.cpp"],
+    ["Haskell", "code.hs"],
+    ["Java", "code.java"],
+    ["Make", "Makefile"],
+    ["Node.js", "code.js"],
+    ["Pascal", "code.pas"],
+    ["Python2", "code.py"],
+    ["Python3", "code.py"],
+    ["Ruby", "code.rb"],
+    ["Rust", "code.rs"],
+    ["Scala", "code.scala"]
+  ]);
+  var getSourceFileName = (language) => FILE_NAMES.get(language) ?? "code.cpp";
+
   // src/data/submission-client.js
   var SUBMIT_URL = "/course/send.php";
   var buildSubmissionForm = ({ csrfToken, problemId, language, option, file }) => {
@@ -1083,7 +1101,7 @@ ${sortOptionsHtml("\n")}
     if (option !== null) form.append("option", option);
     form.append("target", "problemset");
     form.append("type", "course");
-    form.append("file", file, "code.cpp");
+    form.append("file", file, getSourceFileName(language));
     return form;
   };
   var createSubmissionClient = ({ fetch: fetch2 }) => ({

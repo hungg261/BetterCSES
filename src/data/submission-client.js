@@ -1,3 +1,5 @@
+import { getSourceFileName } from "../core/source-file.js";
+
 /** @typedef {import("../types").Submission} Submission */
 
 const SUBMIT_URL = "/course/send.php";
@@ -11,7 +13,7 @@ export const buildSubmissionForm = ({ csrfToken, problemId, language, option, fi
     if (option !== null) form.append("option", option);
     form.append("target", "problemset");
     form.append("type", "course");
-    form.append("file", file, "code.cpp");
+    form.append("file", file, getSourceFileName(language));
     return form;
 };
 

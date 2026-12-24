@@ -90,6 +90,15 @@ describe("submit page", () => {
         expect(page.log).toMatchSnapshot();
     });
 
+    it("names pasted code after the chosen language", async () => {
+        const page = await openSubmit();
+        await page.change("#lang", "Python3");
+        page.$("#code").value = "print(1)";
+        await page.click(submitButton);
+
+        expect(posts(page)[0][3].at(-1)).toEqual(["file", { name: "code.py", type: "text/plain", text: "print(1)" }]);
+    });
+
     it("omits the option when it is disabled", async () => {
         const page = await openSubmit();
         page.$("#option").disabled = true;

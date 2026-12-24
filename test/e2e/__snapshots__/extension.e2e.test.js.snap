@@ -871,7 +871,7 @@ Content-Disposition: form-data; name="type"
 
 course
 --boundary
-Content-Disposition: form-data; name="file"; filename="code.cpp"
+Content-Disposition: form-data; name="file"; filename="code.py"
 Content-Type: text/plain
 
 print(1)
