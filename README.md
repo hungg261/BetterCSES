@@ -23,3 +23,27 @@ The following enhancements are integrated directly into the CSES interface to st
 | **Back to Top** | Scroll back to the top of the page. | <img src="assets/extension/back_to_top.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Tags filter & random problem** | Browse and pick random problems by tags. | <img src="assets/extension/tags_filter.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Search problem** | Search problems by link, ID, or title. | <img src="assets/extension/search_problem.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
+
+## Development
+
+Loading the folder as an unpacked extension needs no tools: `js/main.js` and `js/popup.js` are committed. They are **generated from `src/`**, so edit `src/` and rebuild.
+
+```sh
+npm install        # once
+npm run build      # src/ -> js/
+npm run check      # build, lint, type-check and every test
+```
+
+| Folder | Contents |
+| :--- | :--- |
+| `src/core` | Pure logic: routing, statistics, sorting, tag filtering. |
+| `src/data` | Tags/tips, preferences, translation and submission; `fetch` and storage are passed in. |
+| `src/ui` | Shared DOM building blocks and styles. |
+| `src/features` | One module per feature. |
+| `src/content`, `src/popup` | Entry points. `content/services.js` is where browser APIs are wired up. |
+
+Tests live in `test/`: `unit` and `component` exercise `src/`; `characterization` runs the built scripts in jsdom; `e2e` loads the extension into an installed Chrome with the network sandboxed (set `CHROME_PATH` if it is not found; skipped when there is none). Do not update snapshots (`-u`) unless a change in behaviour is intended.
+
+`database/tags.json` and `database/tips.json` are downloaded from the `master` branch by installed extensions: do not move them.
+
+When packaging a release, include only `manifest.json`, `popup.html`, `assets/`, `css/`, `database/` and `js/`.
