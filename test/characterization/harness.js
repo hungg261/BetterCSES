@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { JSDOM, VirtualConsole } from "jsdom";
-import { LOCAL_TAGS, LOCAL_TIPS, REMOTE_TAGS, REMOTE_TIPS } from "../support/fixtures.js";
+import { LOCAL_TAGS, LOCAL_TIPS, REMOTE_TAGS, REMOTE_TIPS, serverSubmitPage } from "../support/fixtures.js";
 import { serializeDom } from "../support/serialize-dom.js";
 
 const EXT_DIR = process.env.EXT_DIR
@@ -64,6 +64,8 @@ const defaultResponse = (url) => {
         return jsonResponse([[[`[vi] ${text}`, text]]]);
     }
     if (url === "/course/send.php") return { ok: true, url: "https://cses.fi/problemset/result/999/" };
+    const submitPage = url.match(/^\/problemset\/submit\/(\d+)\/$/);
+    if (submitPage) return { ok: true, text: async () => serverSubmitPage({ id: Number(submitPage[1]) }) };
     return Promise.reject(new TypeError(`Unexpected request: ${url}`));
 };
 

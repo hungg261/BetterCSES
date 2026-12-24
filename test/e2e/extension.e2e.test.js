@@ -13,7 +13,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { REMOTE_TAGS, REMOTE_TIPS, listPage, resultPage, submitPage, taskPage } from "../support/fixtures.js";
+import { REMOTE_TAGS, REMOTE_TIPS, listPage, resultPage, serverSubmitPage, taskPage } from "../support/fixtures.js";
 import { findLightSurfaces } from "../support/light-surfaces.js";
 import { findLowContrastText } from "../support/low-contrast.js";
 import { serializeDom } from "../support/serialize-dom.js";
@@ -39,12 +39,12 @@ const json = (data) => ({ status: 200, contentType: "application/json", headers:
 const html = (body) => ({ status: 200, contentType: "text/html; charset=utf-8", body });
 const css = (body) => ({ status: 200, contentType: "text/css", body });
 
-// Stand-ins for CSES's two themes, with just the declarations that reach the extension's text.
+// Stand-ins for CSES's two themes, with just the declarations that reach what the extension adds.
 const STYLESHEETS = {
-    "/cses.css": "body{background:#fff;color:#000}",
+    "/cses.css": "body{background:#fff;color:#000}textarea{resize:both}",
     "/cses-dark.css":
         "body{background:#181818;color:#fff}a:link{color:#5cafff}a:visited{color:#93c3f2}a:hover{color:#fff}" +
-        'input[type="submit"],button{color:#fff;background:#303030}textarea{color:#fff;background:#181818}',
+        'input[type="submit"],button{color:#fff;background:#303030}textarea{color:#fff;background:#181818;resize:both}',
 };
 
 function answer(url) {
@@ -61,11 +61,12 @@ function answer(url) {
 
     const problem = pathname.match(/^\/problemset\/(task|submit)\/(\d+)/);
     if (problem?.[1] === "task") return html(taskPage({ id: Number(problem[2]) }));
-    if (problem?.[1] === "submit") return html(submitPage({ id: Number(problem[2]) }));
+    if (problem?.[1] === "submit") return html(serverSubmitPage({ id: Number(problem[2]) }));
     if (pathname === "/problemset/result/1000/") return html(resultPage({ actionBar: false }));
     if (pathname.startsWith("/problemset/result/")) return html(resultPage());
     if (pathname === "/problemset/") return html(listPage());
-    if (pathname === "/course/send.php") return html("<!DOCTYPE html><body>received</body>");
+    // Like CSES, send an accepted upload on to its result.
+    if (pathname === "/course/send.php") return { status: 302, headers: { location: "https://cses.fi/problemset/result/999/" } };
     return null;
 }
 
@@ -136,6 +137,7 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
     }
 
     const dom = (page, selector = "body") => page.evaluate(serializeDom, selector);
+    const multipart = (body) => body.replace(/-+WebKitFormBoundary\w+/g, "--boundary").replace(/\r\n/g, "\n");
     const waitForText = (page, selector, text) =>
         page.waitForFunction((s, t) => document.querySelector(s)?.textContent === t, {}, selector, text);
     const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
@@ -189,6 +191,7 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
     it("enhances a task page: samples, tags, tips and translation", async () => {
         const { page, requests, errors } = await visit("https://cses.fi/problemset/task/1083");
         await page.waitForFunction(() => document.querySelectorAll(".nav.sidebar details").length === 2);
+        await page.waitForSelector(".ext-quick-submit");
         expect(await dom(page)).toMatchSnapshot("initial");
 
         await page.click(".ext-pre-header button");
@@ -198,7 +201,10 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         await page.select("#translate-container select", "vi");
         await page.waitForFunction(() => !document.querySelector("#translate-container select").disabled);
         expect(await dom(page, ".content")).toMatchSnapshot("translated");
-        expect(requests).toMatchSnapshot("requests");
+        // The submit page is asked for alongside the tags, so the two arrive in either order.
+        const forForm = (request) => request === "GET https://cses.fi/problemset/submit/1083/";
+        expect(requests.filter(forForm)).toHaveLength(1);
+        expect(requests.filter((request) => !forForm(request))).toMatchSnapshot("requests");
         expect(errors).toEqual([]);
     });
 
@@ -237,17 +243,16 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         expect(await dom(page, "form")).toMatchSnapshot("form");
 
         await page.select("#lang", "Python3");
-        await page.select("#option", "C++20");
+        await page.select("#option", "CPython3");
         await page.reload({ waitUntil: "load" });
         await page.waitForFunction(
-            () => document.querySelector("#lang").value === "Python3" && document.querySelector("#option").value === "C++20"
+            () => document.querySelector("#lang").value === "Python3" && document.querySelector("#option").value === "CPython3"
         );
 
         await page.type("#code", "print(1)");
         await Promise.all([page.waitForNavigation(), page.click("input[type='submit']")]);
-        expect(page.url()).toBe("https://cses.fi/course/send.php");
-        const body = posts[0].replace(/-+WebKitFormBoundary\w+/g, "--boundary").replace(/\r\n/g, "\n");
-        expect(body).toMatchSnapshot("multipart body");
+        expect(page.url()).toBe("https://cses.fi/problemset/result/999/");
+        expect(multipart(posts[0])).toMatchSnapshot("multipart body");
         expect(errors).toEqual([]);
     });
 
@@ -261,6 +266,83 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         await Promise.all([page.waitForNavigation(), page.click("input[type='submit']")]);
 
         expect(requests.filter((request) => request.startsWith("POST"))).toEqual(["POST https://cses.fi/course/send.php"]);
+        expect(errors).toEqual([]);
+    });
+
+    const valueOf = (page, selector) => page.$eval(selector, (element) => element.value);
+
+    it("shares the language and option between the submit page and the task page", async () => {
+        const submit = await visit("https://cses.fi/problemset/submit/1083/");
+        await submit.page.waitForSelector("#code");
+        // The page applies what earlier tests stored in two steps of 300 ms, over anything chosen before.
+        await sleep(1500);
+        await submit.page.select("#lang", "Rust");
+        await submit.page.select("#option", "2018");
+
+        const task = await visit("https://cses.fi/problemset/task/1083");
+        await task.page.waitForSelector(".ext-quick-submit");
+        expect(await valueOf(task.page, ".ext-quick-language")).toBe("Rust");
+        expect(await valueOf(task.page, ".ext-quick-option")).toBe("2018");
+
+        await task.page.select(".ext-quick-language", "C++");
+        await task.page.select(".ext-quick-option", "C++17");
+        // A tab in the background is not painted, which is what waitForFunction waits on.
+        await submit.page.bringToFront();
+        await submit.page.reload({ waitUntil: "load" });
+        await submit.page.waitForFunction(
+            () => document.querySelector("#lang").value === "C++" && document.querySelector("#option").value === "C++17"
+        );
+        expect([...submit.errors, ...task.errors]).toEqual([]);
+    });
+
+    it("submits from the task page with the keyboard", async () => {
+        const { page, requests, posts, errors } = await visit("https://cses.fi/problemset/task/1069");
+        await page.waitForSelector(".ext-quick-submit");
+        expect(await page.evaluate(() => document.activeElement.localName)).toBe("body");
+        expect(
+            await page.$eval(".ext-quick-code", (box) => [getComputedStyle(box).resize, getComputedStyle(box).height])
+        ).toEqual(["vertical", "240px"]);
+
+        await page.keyboard.down("Alt");
+        await page.keyboard.press("q");
+        await page.keyboard.up("Alt");
+        await page.waitForFunction(() => document.activeElement?.className === "ext-quick-code");
+        await page.waitForFunction(() => {
+            const { top, bottom } = document.querySelector(".ext-quick-submit").getBoundingClientRect();
+            return top >= -1 && bottom <= window.innerHeight + 1;
+        });
+
+        await page.select(".ext-quick-language", "C++");
+        await page.select(".ext-quick-option", "C++17");
+        await page.focus(".ext-quick-code");
+
+        // Tab goes through the browser's own editing, so it can be undone.
+        await page.$eval(".ext-quick-code", (box) => (box.value = ""));
+        await page.keyboard.press("Tab");
+        expect(await valueOf(page, ".ext-quick-code")).toBe("    ");
+        await page.evaluate(() => document.execCommand("undo"));
+        expect(await valueOf(page, ".ext-quick-code")).toBe("");
+        await page.keyboard.press("Tab");
+        await page.keyboard.type("return 0;");
+
+        // Shift+Tab is the way out.
+        await page.keyboard.down("Shift");
+        await page.keyboard.press("Tab");
+        await page.keyboard.up("Shift");
+        expect(await page.evaluate(() => document.activeElement.className)).not.toBe("ext-quick-code");
+
+        await page.reload({ waitUntil: "load" });
+        await page.waitForSelector(".ext-quick-submit");
+        expect(await valueOf(page, ".ext-quick-code")).toBe("    return 0;");
+
+        await page.focus(".ext-quick-code");
+        await page.keyboard.down("Control");
+        await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+        await page.keyboard.up("Control");
+
+        expect(page.url()).toBe("https://cses.fi/problemset/result/999/");
+        expect(requests.filter((request) => request.startsWith("POST"))).toEqual(["POST https://cses.fi/course/send.php"]);
+        expect(multipart(posts[0])).toMatchSnapshot("upload from the task page");
         expect(errors).toEqual([]);
     });
 
@@ -292,7 +374,7 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
 
     it.each([
         ["the problem list", "https://cses.fi/problemset/", ".ext-dashboard", ".ext-toc-list a"],
-        ["a task page", "https://cses.fi/problemset/task/1083", ".nav.sidebar details li", null],
+        ["a task page", "https://cses.fi/problemset/task/1083", "body:has(.ext-quick-submit) .nav.sidebar details li", null],
         ["a result page", "https://cses.fi/problemset/result/1000/", ".ext-copy-link", ".ext-copy-link"],
         ["the submit page", "https://cses.fi/problemset/submit/1083/", "#code", null],
     ])("keeps its own text readable on %s when the theme changes", async (_name, url, ready, hovered) => {

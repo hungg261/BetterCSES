@@ -1,3 +1,4 @@
+import { isSubmitShortcut } from "../core/shortcuts.js";
 import { queryElement } from "../ui/dom.js";
 
 /**
@@ -7,7 +8,7 @@ import { queryElement } from "../ui/dom.js";
  */
 export const addSubmitHotkey = ({ window, document, navigate }) => {
     window.addEventListener("keydown", (event) => {
-        if (!(event.ctrlKey || event.metaKey) || event.key !== "Enter") return;
+        if (!isSubmitShortcut(event)) return;
 
         const submitButton = queryElement(document, 'input[type="submit"], button[type="submit"]');
         if (submitButton) {

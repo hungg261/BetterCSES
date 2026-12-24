@@ -751,6 +751,242 @@ ${sortOptionsHtml("\n")}
     });
   };
 
+  // src/core/shortcuts.js
+  var isSubmitShortcut = ({ ctrlKey, metaKey, key }) => (ctrlKey || metaKey) && key === "Enter";
+  var isQuickSubmitShortcut = ({ altKey, ctrlKey, metaKey, shiftKey, key, code }) => {
+    if (!altKey || ctrlKey || metaKey || shiftKey) return false;
+    return /^[a-z]$/i.test(key) ? key.toLowerCase() === "q" : code === "KeyQ";
+  };
+
+  // src/core/submit-options.js
+  var isName = (value) => typeof value === "string" || typeof value === "number";
+  var readObject = (script, name) => {
+    var _a;
+    const literal = (_a = script.match(new RegExp(`^\\s*var ${name} = (\\{.*\\});?\\s*$`, "m"))) == null ? void 0 : _a[1];
+    if (!literal) return null;
+    try {
+      return (
+        /** @type {Record<string, unknown>} */
+        JSON.parse(literal)
+      );
+    } catch {
+      return null;
+    }
+  };
+  var parseSubmitOptions = (script) => {
+    const options = readObject(script, "options");
+    const defaults = readObject(script, "defaults");
+    if (!options || !defaults) return null;
+    const byLanguage = /* @__PURE__ */ new Map();
+    for (const [language, list] of Object.entries(options)) {
+      if (!Array.isArray(list) || !list.every(isName)) return null;
+      const names = list.map(String);
+      const preferred = String(defaults[language]);
+      byLanguage.set(language, {
+        options: names,
+        defaultOption: names.includes(preferred) ? preferred : names[0] ?? null
+      });
+    }
+    return byLanguage;
+  };
+  var isLanguageLocked = (script, problemId) => new RegExp(`\\btype\\[${problemId}\\]\\s*=\\s*1\\b`).test(script);
+  var chooseOption = ({ options, defaultOption }, remembered) => remembered && options.includes(remembered) ? remembered : defaultOption;
+
+  // src/core/indent.js
+  var SPACES = "    ";
+  var indentUnit = (code) => /^\t/m.test(code) ? "	" : SPACES;
+  var indentation = (code, from, to) => {
+    const unit = indentUnit(code);
+    if (from === to) return { start: from, end: to, text: unit, selection: [from + unit.length, from + unit.length] };
+    const start2 = from === 0 ? 0 : code.lastIndexOf("\n", from - 1) + 1;
+    const nextBreak = code.indexOf("\n", code[to - 1] === "\n" ? to - 1 : to);
+    const end = nextBreak === -1 ? code.length : nextBreak;
+    const text = code.slice(start2, end).replace(/^(?=.)/gm, unit);
+    return {
+      start: start2,
+      end,
+      text,
+      selection: [from === start2 ? from : from + unit.length, to + text.length - (end - start2)]
+    };
+  };
+
+  // src/features/quick-submit/code-editor.js
+  var replaceRange = (document2, textarea, start2, end, text) => {
+    var _a;
+    textarea.setSelectionRange(start2, end);
+    if ((_a = document2.execCommand) == null ? void 0 : _a.call(document2, "insertText", false, text)) return;
+    textarea.setRangeText(text, start2, end, "end");
+    textarea.dispatchEvent(new Event("input"));
+  };
+  var enableTabIndent = (document2, textarea) => {
+    textarea.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      const { start: start2, end, text, selection } = indentation(
+        textarea.value,
+        textarea.selectionStart,
+        textarea.selectionEnd
+      );
+      replaceRange(document2, textarea, start2, end, text);
+      textarea.setSelectionRange(...selection);
+    });
+  };
+
+  // src/features/quick-submit/panel.js
+  var fillSelect = (document2, select, choices) => {
+    select.replaceChildren(
+      ...choices.map(({ value, label }) => {
+        const element = createElement(document2, "option", { text: label });
+        element.value = value;
+        return element;
+      })
+    );
+  };
+  var createField = (document2, caption, select) => {
+    const field = createElement(document2, "label", { text: caption });
+    field.appendChild(select);
+    return field;
+  };
+  var createPanel = (document2) => {
+    const root = createElement(document2, "section", { className: "ext-quick-submit" });
+    root.id = "ext-quick-submit";
+    const code = createElement(document2, "textarea", { className: "ext-quick-code" });
+    code.placeholder = "Paste your code here... (Ctrl+Enter submits)";
+    code.spellcheck = false;
+    code.setAttribute("aria-label", "Source code");
+    const language = createElement(document2, "select", { className: "ext-quick-language" });
+    const option = createElement(document2, "select", { className: "ext-quick-option" });
+    const optionField = createField(document2, "Option: ", option);
+    const button = createElement(document2, "button", { className: "ext-quick-button", text: "Submit" });
+    button.type = "button";
+    button.title = "Submit (Ctrl+Enter)";
+    const controls = createElement(document2, "div", { className: "ext-quick-controls" });
+    controls.append(createField(document2, "Language: ", language), optionField, button);
+    const status = createElement(document2, "div", { className: "ext-quick-status" });
+    status.setAttribute("role", "status");
+    root.append(createElement(document2, "h2", { className: "ext-quick-title", text: "Quick Submit" }), code, controls, status);
+    const showStatus = (message, { error = false, link } = {}) => {
+      status.textContent = message;
+      status.classList.toggle("ext-quick-error", error);
+      if (!link) return;
+      const anchor = createElement(document2, "a", { text: link.text });
+      anchor.href = link.href;
+      status.append(" ", anchor);
+    };
+    return { root, code, language, option, optionField, button, showStatus };
+  };
+
+  // src/features/quick-submit/index.js
+  var bindLanguage = (document2, { language, option, optionField }, languages, preferences, saved) => {
+    const remembered = { ...saved };
+    const showOptions = () => {
+      const current = languages.find(({ value }) => value === language.value);
+      const options = (current == null ? void 0 : current.options) ?? [];
+      fillSelect(document2, option, options.map((name) => ({ value: name, label: name })));
+      if (current) option.value = chooseOption(current, remembered.option) ?? "";
+      optionField.hidden = options.length === 0;
+    };
+    fillSelect(document2, language, languages);
+    const offered = languages.find(({ value }) => value === remembered.language);
+    if (offered) language.value = offered.value;
+    showOptions();
+    language.addEventListener("change", () => {
+      showOptions();
+      remembered.language = language.value;
+      preferences.saveLanguage(language.value);
+    });
+    option.addEventListener("change", () => {
+      remembered.option = option.value;
+      preferences.saveOption(option.value);
+    });
+  };
+  var bindSubmission = ({ window: window2, submissions, navigate }, panel, problemId, csrfToken) => {
+    const { root, code, language, option, optionField, button, showStatus } = panel;
+    let sending = false;
+    const setSending = (value) => {
+      sending = value;
+      button.disabled = value;
+    };
+    const refuse = (message, field) => {
+      showStatus(message, { error: true });
+      field.focus();
+    };
+    const fail = (message, link) => {
+      setSending(false);
+      showStatus(message, { error: true, link });
+    };
+    const submit = async () => {
+      if (sending) return;
+      if (!code.value.trim()) return refuse("Write or paste your code first.", code);
+      if (!language.value) return refuse("Choose a language first.", language);
+      setSending(true);
+      showStatus("Submitting...");
+      let response;
+      try {
+        response = await submissions.submit({
+          csrfToken,
+          problemId,
+          language: language.value,
+          option: optionField.hidden ? null : option.value,
+          file: new Blob([code.value], { type: "text/plain" })
+        });
+      } catch {
+        return fail("Connection lost. CSES may still have received your code.", {
+          href: `/problemset/view/${problemId}/`,
+          text: "Check your results"
+        });
+      }
+      if (!response.ok || new URL(response.url).pathname === "/course/send.php") {
+        return fail("CSES did not accept the submission.", {
+          href: `/problemset/submit/${problemId}/`,
+          text: "Open the Submit page"
+        });
+      }
+      showStatus("Submitted. Opening the result...");
+      navigate(response.url);
+    };
+    button.addEventListener("click", submit);
+    root.addEventListener("keydown", (event) => {
+      if (!isSubmitShortcut(event)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      submit();
+    });
+    window2.addEventListener("pageshow", (event) => {
+      if (!event.persisted) return;
+      setSending(false);
+      showStatus("");
+    });
+  };
+  var mountPanel = (deps, content, problemId, { csrfToken, languages }, saved) => {
+    const { window: window2, document: document2, preferences, drafts } = deps;
+    const panel = createPanel(document2);
+    const { root, code } = panel;
+    bindLanguage(document2, panel, languages, preferences, saved);
+    code.value = drafts.load(problemId);
+    code.addEventListener("input", () => drafts.save(problemId, code.value));
+    enableTabIndent(document2, code);
+    bindSubmission(deps, panel, problemId, csrfToken);
+    const statement = queryElement(content, ".md");
+    if (statement) statement.after(root);
+    else content.appendChild(root);
+    window2.addEventListener("keydown", (event) => {
+      if (!isQuickSubmitShortcut(event)) return;
+      event.preventDefault();
+      root.scrollIntoView({ behavior: "smooth", block: "center" });
+      code.focus({ preventScroll: true });
+    });
+  };
+  var addQuickSubmit = async (deps) => {
+    const { document: document2, pathname, submissions, preferences } = deps;
+    const problemId = getProblemId(pathname);
+    if (!problemId || !pathname.startsWith("/problemset/task/")) return;
+    const content = queryElement(document2, ".content");
+    if (!content || !queryElement(document2, '.nav a[href^="/problemset/submit/"]')) return;
+    const [form, saved] = await Promise.all([submissions.loadForm(problemId), preferences.load()]);
+    if (form) mountPanel(deps, content, problemId, form, saved);
+  };
+
   // src/features/sample-blocks.js
   var SAMPLE_HEADING = /^(Input|Output):?$/i;
   var formatSampleBlocks = ({ document: document2, copyText }) => {
@@ -786,7 +1022,7 @@ ${sortOptionsHtml("\n")}
   // src/features/submit-hotkey.js
   var addSubmitHotkey = ({ window: window2, document: document2, navigate }) => {
     window2.addEventListener("keydown", (event) => {
-      if (!(event.ctrlKey || event.metaKey) || event.key !== "Enter") return;
+      if (!isSubmitShortcut(event)) return;
       const submitButton = queryElement(document2, 'input[type="submit"], button[type="submit"]');
       if (submitButton) {
         event.preventDefault();
@@ -966,6 +1202,12 @@ ${sortOptionsHtml("\n")}
     .ext-toc-list li { margin: 2px 0; break-inside: avoid; }
     .ext-toc-list a { color: #009; text-decoration: none; }
     .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; }
+    .ext-quick-submit { margin-top: 32px; }
+    .ext-quick-title { font-size: 1em; margin: 0 0 8px; }
+    .ext-quick-code { display: block; box-sizing: border-box; width: 100%; height: 240px; min-height: 120px; resize: vertical; font-family: monospace; font-size: 14px; }
+    .ext-quick-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+    .ext-quick-status { margin-top: 8px; }
+    .ext-quick-error { color: #dc3545; }
     .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; }
     .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; }
     ${DARK_MODE} .ext-container { color: #e0e0e0; }
@@ -983,12 +1225,16 @@ ${sortOptionsHtml("\n")}
     ${DARK_MODE} .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
     ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
+    ${DARK_MODE} .ext-quick-error { color: #ff8a8a; }
+    ${DARK_MODE} .ext-quick-code { color-scheme: dark; }
     ${DARK_MODE} #translate-container select,
     ${DARK_MODE} .ext-topic-sort,
     ${DARK_MODE} .ext-flat-sort,
+    ${DARK_MODE} .ext-quick-submit select,
     ${DARK_MODE} select#lang,
     ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
     ${DARK_MODE} #translate-container select:disabled,
+    ${DARK_MODE} .ext-quick-submit select:disabled,
     ${DARK_MODE} select#lang:disabled,
     ${DARK_MODE} select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); }
     ${DARK_MODE} form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
@@ -1027,7 +1273,10 @@ ${sortOptionsHtml("\n")}
       runFeature("submit button", () => handleSubmitButton(services));
     }
     if (routes.problem) {
-      if (routes.task) runFeature("sample blocks", () => formatSampleBlocks(services));
+      if (routes.task) {
+        runFeature("sample blocks", () => formatSampleBlocks(services));
+        runFeature("quick submit", () => addQuickSubmit(services));
+      }
       runFeature("translation", () => addTranslationSection(services));
       runFeature("tags", () => addTagsSection(services)).then(
         () => runFeature("tips", () => addTipsSection(services))
@@ -1036,6 +1285,25 @@ ${sortOptionsHtml("\n")}
     if (routes.problemList) runFeature("problem list", () => enhanceProblemList(services));
     if (routes.sharedCode) runFeature("copy code", () => addCopySubmissionButton(services));
   };
+
+  // src/data/draft-repository.js
+  var keyOf = (problemId) => `bettercses:draft:${problemId}`;
+  var createDraftRepository = (getStorage) => ({
+    load: (problemId) => {
+      try {
+        return getStorage().getItem(keyOf(problemId)) ?? "";
+      } catch {
+        return "";
+      }
+    },
+    save: (problemId, code) => {
+      try {
+        if (code) getStorage().setItem(keyOf(problemId), code);
+        else getStorage().removeItem(keyOf(problemId));
+      } catch {
+      }
+    }
+  });
 
   // src/data/preferences-repository.js
   var createPreferencesRepository = (storage) => ({
@@ -1101,39 +1369,6 @@ ${sortOptionsHtml("\n")}
     ["Scala", "code.scala"]
   ]);
   var getSourceFileName = (language) => FILE_NAMES.get(language) ?? "code.cpp";
-
-  // src/core/submit-options.js
-  var isName = (value) => typeof value === "string" || typeof value === "number";
-  var readObject = (script, name) => {
-    var _a;
-    const literal = (_a = script.match(new RegExp(`^\\s*var ${name} = (\\{.*\\});?\\s*$`, "m"))) == null ? void 0 : _a[1];
-    if (!literal) return null;
-    try {
-      return (
-        /** @type {Record<string, unknown>} */
-        JSON.parse(literal)
-      );
-    } catch {
-      return null;
-    }
-  };
-  var parseSubmitOptions = (script) => {
-    const options = readObject(script, "options");
-    const defaults = readObject(script, "defaults");
-    if (!options || !defaults) return null;
-    const byLanguage = /* @__PURE__ */ new Map();
-    for (const [language, list] of Object.entries(options)) {
-      if (!Array.isArray(list) || !list.every(isName)) return null;
-      const names = list.map(String);
-      const preferred = String(defaults[language]);
-      byLanguage.set(language, {
-        options: names,
-        defaultOption: names.includes(preferred) ? preferred : names[0] ?? null
-      });
-    }
-    return byLanguage;
-  };
-  var isLanguageLocked = (script, problemId) => new RegExp(`\\btype\\[${problemId}\\]\\s*=\\s*1\\b`).test(script);
 
   // src/data/submission-client.js
   var SUBMIT_URL = "/course/send.php";
@@ -1216,6 +1451,7 @@ ${sortOptionsHtml("\n")}
         getLocalUrl: (path) => extension.runtime.getURL(path)
       }),
       preferences: createPreferencesRepository(chrome.storage.local),
+      drafts: createDraftRepository(() => window2.sessionStorage),
       translator: createTranslationClient({ fetch: request }),
       submissions: createSubmissionClient({
         fetch: request,

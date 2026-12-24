@@ -6,6 +6,7 @@ import { rememberLanguageSelection, restoreLanguageSelection } from "../features
 import { addTagsSection, addTipsSection } from "../features/metadata-sections.js";
 import { enhanceProblemList } from "../features/problem-list/index.js";
 import { addProblemNavigation } from "../features/problem-navigation.js";
+import { addQuickSubmit } from "../features/quick-submit/index.js";
 import { formatSampleBlocks } from "../features/sample-blocks.js";
 import { addSubmitHotkey } from "../features/submit-hotkey.js";
 import { addTranslationSection } from "../features/translation/index.js";
@@ -45,7 +46,10 @@ export const bootstrap = (services) => {
         runFeature("submit button", () => handleSubmitButton(services));
     }
     if (routes.problem) {
-        if (routes.task) runFeature("sample blocks", () => formatSampleBlocks(services));
+        if (routes.task) {
+            runFeature("sample blocks", () => formatSampleBlocks(services));
+            runFeature("quick submit", () => addQuickSubmit(services));
+        }
         runFeature("translation", () => addTranslationSection(services));
         // Tips wait for tags so that they always end up below them.
         runFeature("tags", () => addTagsSection(services)).then(() =>

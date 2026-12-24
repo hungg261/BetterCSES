@@ -103,6 +103,7 @@ export interface Services {
     random(): number;
     metadata: ProblemMetadataRepository;
     preferences: PreferencesRepository;
+    drafts: DraftRepository;
     translator: TranslationClient;
     submissions: SubmissionClient;
 }
