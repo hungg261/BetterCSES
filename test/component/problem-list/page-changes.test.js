@@ -1,5 +1,6 @@
 // Headings, dashboard, table of contents and the flat list.
 
+import { scrollToLinkedTopic } from "../../../src/features/problem-list/toc.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createDashboard } from "../../../src/features/problem-list/dashboard.js";
 import { enhanceProblemList } from "../../../src/features/problem-list/index.js";
@@ -9,6 +10,7 @@ import { usePage } from "../../support/page.js";
 
 const enhance = () =>
     enhanceProblemList({
+        window,
         document,
         metadata: { getTags: vi.fn(), getTips: vi.fn() },
         confirm: vi.fn(),
@@ -65,6 +67,18 @@ describe("enhanced problem list", () => {
         expect($("#topic-1").style.display).toBe("");
     });
 
+    it("keeps the General section hidden, also after flattening the list and back", () => {
+        const general = () => {
+            const heading = $(".content > h2");
+            return [heading.textContent, heading.style.display, heading.nextElementSibling.style.display];
+        };
+        expect(general()).toEqual(["General", "none", "none"]);
+
+        $(".ext-setting-toggle input").click();
+        $(".ext-setting-toggle input").click();
+        expect(general()).toEqual(["General", "none", "none"]);
+    });
+
     it("keeps the flat list in step with its sort control", () => {
         $(".ext-setting-toggle input").click();
         change($(".ext-flat-sort"), "solvers");
@@ -82,15 +96,15 @@ describe("enhanceProblemList on unusual pages", () => {
         expect(document.body.innerHTML).toBe('<div class="content"><p>Maintenance</p></div>');
     });
 
-    it("hides later General sections together with their lists", () => {
-        usePage(`<div class="content"><h2>Start</h2><h2>General tips</h2><ul class="task-list"></ul>
-<h2>General news</h2><p>text</p></div>`);
+    it("hides General sections together with their lists, the first one included", () => {
+        usePage(`<div class="content"><h2>General</h2><ul class="task-list"></ul><h2>General tips</h2>
+<ul class="task-list"></ul><h2>General news</h2><p>text</p></div>`);
         enhance();
 
         const hidden = Array.from(document.querySelectorAll(".content > *"))
             .filter((el) => el.style.display === "none")
             .map((el) => el.textContent || el.className);
-        expect(hidden).toEqual(["General tips", "task-list", "General news"]);
+        expect(hidden).toEqual(["General", "task-list", "General tips", "task-list", "General news"]);
     });
 
     it("decorates topics but adds no dashboard without a content area", () => {
@@ -99,6 +113,30 @@ describe("enhanceProblemList on unusual pages", () => {
 
         expect($("#topic-1")).not.toBeNull();
         expect($(".ext-dashboard")).toBeNull();
+    });
+});
+
+describe("scrollToLinkedTopic", () => {
+    const open = (hash, navigation) => {
+        usePage('<h2 id="topic-3">Trees</h2><h2 id="other">Other</h2>');
+        const scrolled = [];
+        document.querySelectorAll("h2").forEach((heading) => (heading.scrollIntoView = () => scrolled.push(heading.id)));
+        const entries = navigation ? [{ type: navigation }] : [];
+        const window = { location: { hash }, performance: { getEntriesByType: () => entries } };
+        scrollToLinkedTopic({ window, document });
+        return scrolled;
+    };
+
+    it.each(["navigate", undefined])("goes to the linked topic on a new visit (%s)", (navigation) => {
+        expect(open("#topic-3", navigation)).toEqual(["topic-3"]);
+    });
+
+    it.each(["reload", "back_forward"])("leaves the position to the browser on %s", (navigation) => {
+        expect(open("#topic-3", navigation)).toEqual([]);
+    });
+
+    it.each(["", "#other", "#topic-99", "#topic-3x"])("does nothing for %o", (hash) => {
+        expect(open(hash, "navigate")).toEqual([]);
     });
 });
 

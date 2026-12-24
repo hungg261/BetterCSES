@@ -4,13 +4,13 @@ import { createDashboard } from "./dashboard.js";
 import { bindFlattenToggle, createFlatList, createFlattenSetting } from "./flat-list.js";
 import { parseProblemList } from "./parse-list.js";
 import { createTagBrowser } from "./tag-browser.js";
-import { createTableOfContents } from "./toc.js";
+import { createTableOfContents, scrollToLinkedTopic } from "./toc.js";
 import { decorateTopic, hideGeneralSections } from "./topic-headings.js";
 
 /**
  * Topic statistics and sorting, plus the dashboard and table of contents above the list.
  *
- * @param {Pick<import("../../types").Services, "document" | "metadata" | "confirm" | "navigate" | "random">} deps
+ * @param {Pick<import("../../types").Services, "window" | "document" | "metadata" | "confirm" | "navigate" | "random">} deps
  */
 export const enhanceProblemList = (deps) => {
     const { document } = deps;
@@ -38,4 +38,5 @@ export const enhanceProblemList = (deps) => {
         content.insertBefore(tableOfContents, firstHeading);
     }
     bindFlattenToggle({ document, checkbox, dashboard, tableOfContents, flatList });
+    scrollToLinkedTopic(deps);
 };

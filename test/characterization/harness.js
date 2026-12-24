@@ -109,6 +109,14 @@ export async function openPage({
         },
     });
 
+    // Nor does it keep a navigation timeline.
+    window.performance.getEntriesByType = () => [];
+
+    // Nor does it scroll: record where the page would have gone.
+    window.HTMLElement.prototype.scrollIntoView = function () {
+        log.push(["scrollIntoView", this.id]);
+    };
+
     const clock = createClock();
     window.setTimeout = clock.setTimeout;
     window.clearTimeout = clock.clearTimeout;
@@ -166,6 +174,9 @@ export async function openPage({
         },
         get pathname() {
             return realLocation.pathname;
+        },
+        get hash() {
+            return realLocation.hash;
         },
         assign: navigate,
         reload: () => log.push(["reload"]),

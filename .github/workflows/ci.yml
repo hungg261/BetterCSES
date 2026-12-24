@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer commit replaces the run of an older one, except on master.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Naming the browser makes the browser tests fail, instead of being skipped, without it.
+      CHROME_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # The browser tests depend on it, and the runner image moves on by itself.
+      - run: google-chrome --version
+
+      # `npm run check` rebuilds js/ before testing it, so a stale committed bundle is caught here.
+      - name: Check that js/ was built from src/
+        run: npm run build -- --check
+
+      - run: npm run check

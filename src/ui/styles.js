@@ -1,3 +1,7 @@
+// CSES has no theme class. It switches by changing which of its two stylesheets is marked
+// "alternate", both when the server renders a page dark and when the visitor uses the toggle.
+export const DARK_MODE = ':root:has(#styles-dark:not([rel~="alternate"]))';
+
 const STYLES = `
     .ext-container {
         margin: 0 0 1.2em;
@@ -54,19 +58,33 @@ const STYLES = `
     .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; }
     .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; }
     .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; }
-    body.dark .ext-container { color: #e0e0e0; }
-    body.dark .ext-summary { color: inherit; }
-    body.dark .ext-stat-solved { color: #4ade80; }
-    body.dark .ext-stat-unsolved { color: #f87171; }
-    body.dark .ext-dashboard-settings { border-top-color: #777; }
-    body.dark .ext-unsolved > summary,
-    body.dark .ext-unsolved-list a { color: #ff8a8a; }
-    body.dark .ext-tag-results a { color: #8ab4f8; }
-    body.dark .ext-badge { background-color: #333; color: #ccc; }
-    body.dark .ext-topic-stats { color: #aaa; }
-    body.dark .ext-toc-list a { color: #8ab4f8; }
-    body.dark .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
-    body.dark .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
+    ${DARK_MODE} .ext-container { color: #e0e0e0; }
+    ${DARK_MODE} .ext-summary { color: inherit; }
+    ${DARK_MODE} .ext-stat-solved { color: #4ade80; }
+    ${DARK_MODE} .ext-stat-unsolved { color: #f87171; }
+    ${DARK_MODE} .ext-dashboard-settings { border-top-color: #777; }
+    ${DARK_MODE} .ext-unsolved > summary,
+    ${DARK_MODE} .ext-unsolved-list a { color: #ff8a8a; }
+    ${DARK_MODE} .ext-tag-results a { color: #8ab4f8; }
+    ${DARK_MODE} .ext-badge { background-color: #333; color: #ccc; }
+    ${DARK_MODE} .ext-topic-stats { color: #aaa; }
+    ${DARK_MODE} .ext-toc-list a { color: #8ab4f8; }
+    ${DARK_MODE} .ext-toc-list a:hover { background-color: #333; }
+    ${DARK_MODE} .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
+    ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
+    ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
+    ${DARK_MODE} #translate-container select,
+    ${DARK_MODE} .ext-topic-sort,
+    ${DARK_MODE} .ext-flat-sort,
+    ${DARK_MODE} select#lang,
+    ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} #translate-container select:disabled,
+    ${DARK_MODE} select#lang:disabled,
+    ${DARK_MODE} select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); }
+    ${DARK_MODE} form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
+    ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
+    ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
     @media (max-width: 600px) {
         .ext-unsolved-list, .ext-toc-list { columns: 1; }
         .ext-topic-sort { display: block; margin: 7px 0 0; }

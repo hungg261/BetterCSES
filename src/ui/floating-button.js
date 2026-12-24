@@ -16,7 +16,8 @@ const BASE_STYLE = {
 };
 
 /**
- * Square button used for the controls that float over the page.
+ * Square button used for the controls that float over the page. Its colours are set inline; the
+ * class is what lets ui/styles.js change them in dark mode.
  *
  * @param {Document} document
  * @param {object} options
@@ -26,7 +27,7 @@ const BASE_STYLE = {
  * @param {Partial<CSSStyleDeclaration>} [options.style] added to the common style
  */
 export const createFloatingButton = (document, { symbol, title, onClick, style = {} }) => {
-    const button = createElement(document, "button", { text: symbol });
+    const button = createElement(document, "button", { className: "ext-floating-button", text: symbol });
     button.title = title;
     Object.assign(button.style, BASE_STYLE, style);
     button.addEventListener("click", onClick);

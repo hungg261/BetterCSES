@@ -21,3 +21,18 @@ export const createTableOfContents = (document) => {
     section.append(createElement(document, "summary", { className: "ext-summary", text: "Table of Contents" }), list);
     return section;
 };
+
+/**
+ * Opens a "#topic-N" address at its topic. The headings only get their anchors now, after the
+ * browser has looked for them. On reload and history navigation the browser restores the
+ * scroll position itself.
+ *
+ * @param {Pick<import("../../types").Services, "window" | "document">} deps
+ */
+export const scrollToLinkedTopic = ({ window, document }) => {
+    const { hash } = window.location;
+    if (!/^#topic-\d+$/.test(hash)) return;
+    const [navigation] = /** @type {PerformanceNavigationTiming[]} */ (window.performance.getEntriesByType("navigation"));
+    if (navigation && navigation.type !== "navigate") return;
+    document.getElementById(hash.slice(1))?.scrollIntoView();
+};

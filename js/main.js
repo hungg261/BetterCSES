@@ -2,13 +2,16 @@
 "use strict";
 (() => {
   // src/core/routes.js
-  var getRoutes = (url) => ({
-    submit: url.includes("/submit"),
-    problem: url.includes("/task/") || url.includes("/view/") || url.includes("/stats/"),
-    task: url.includes("/task/"),
-    problemList: url.endsWith("/problemset/") || url.endsWith("/problemset") || url.includes("/list"),
-    sharedCode: url.includes("/result/") || url.includes("/paste/")
-  });
+  var getRoutes = (url) => {
+    const { pathname } = new URL(url);
+    return {
+      submit: pathname.includes("/submit"),
+      problem: pathname.includes("/task/") || pathname.includes("/view/") || pathname.includes("/stats/"),
+      task: pathname.includes("/task/"),
+      problemList: pathname.endsWith("/problemset/") || pathname.endsWith("/problemset") || pathname.includes("/list"),
+      sharedCode: pathname.includes("/result/") || pathname.includes("/paste/")
+    };
+  };
   var getProblemId = (pathname) => {
     var _a;
     return ((_a = pathname.match(/\/(?:task|submit|view|stats|hack|result)\/(\d+)/)) == null ? void 0 : _a[1]) ?? null;
@@ -60,7 +63,7 @@
     lineHeight: "38px"
   };
   var createFloatingButton = (document2, { symbol, title, onClick, style = {} }) => {
-    const button = createElement(document2, "button", { text: symbol });
+    const button = createElement(document2, "button", { className: "ext-floating-button", text: symbol });
     button.title = title;
     Object.assign(button.style, BASE_STYLE, style);
     button.addEventListener("click", onClick);
@@ -138,19 +141,12 @@
       });
     };
     button.addEventListener("click", (event) => {
-      var _a, _b, _c;
+      var _a;
       const code = (
         /** @type {HTMLTextAreaElement | null} */
         (_a = queryElement(document2, "#code")) == null ? void 0 : _a.value
       );
-      if (!code) {
-        const chosen = (
-          /** @type {HTMLInputElement | null} */
-          (_c = (_b = queryElement(document2, "input[type='file']")) == null ? void 0 : _b.files) == null ? void 0 : _c[0]
-        );
-        if (chosen) upload(chosen);
-        return;
-      }
+      if (!code) return;
       upload(new Blob([code], { type: "text/plain" }));
       event.preventDefault();
     });
@@ -191,7 +187,7 @@
       code.before(actionBar);
       return;
     }
-    const link = createElement(document2, "a", { text: IDLE_TEXT });
+    const link = createElement(document2, "a", { className: "ext-copy-link", text: IDLE_TEXT });
     Object.assign(link.style, { cursor: "pointer", fontWeight: "bold", color: "#0066cc" });
     bindCopyButton({ ...copyOptions, trigger: link });
     const bar = createElement(document2, "div");
@@ -228,8 +224,10 @@
       if (stored.language) language.value = stored.language;
       language.dispatchEvent(new Event("change"));
       setTimeout(() => {
-        if (stored.option) option.value = stored.option;
-        language.dispatchEvent(new Event("change"));
+        const offered = Array.from(option.options).some(({ value }) => value === stored.option);
+        if (!stored.option || !offered) return;
+        option.value = stored.option;
+        option.dispatchEvent(new Event("change"));
       }, STEP_MS);
     }, STEP_MS);
   };
@@ -266,11 +264,11 @@
     fontSize: "0.9em",
     border: "1px solid #d1d5db"
   };
-  var createList = (document2, items, listStyle, itemStyle = {}) => {
+  var createList = (document2, items, listStyle, itemStyle = {}, itemClass = "") => {
     const list = createElement(document2, "ul");
     Object.assign(list.style, listStyle);
     items.forEach((text) => {
-      const item = createElement(document2, "li", { text });
+      const item = createElement(document2, "li", { className: itemClass, text });
       Object.assign(item.style, itemStyle);
       list.appendChild(item);
     });
@@ -288,7 +286,7 @@
     title: "Tags",
     titleMargin: "0.1em 0 0.5em 0",
     load: deps.metadata.getTags,
-    render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE)
+    render: (tags) => createList(deps.document, tags, TAG_LIST_STYLE, TAG_STYLE, "ext-tag-pill")
   });
   var addTipsSection = (deps) => addSection(deps, {
     title: "Tips",
@@ -463,11 +461,11 @@
     const topics = [];
     const generalHeadings = [];
     headings.forEach((heading, headingIndex) => {
-      if (headingIndex === 0) return;
       if (heading.innerText.includes("General")) {
         generalHeadings.push(heading);
         return;
       }
+      if (headingIndex === 0) return;
       const taskList = findTaskList(heading);
       if (!taskList) return;
       const firstText = heading.childNodes[0].nodeValue;
@@ -632,6 +630,17 @@ Open this problem?`;
     section.append(createElement(document2, "summary", { className: "ext-summary", text: "Table of Contents" }), list);
     return section;
   };
+  var scrollToLinkedTopic = ({ window: window2, document: document2 }) => {
+    var _a;
+    const { hash } = window2.location;
+    if (!/^#topic-\d+$/.test(hash)) return;
+    const [navigation] = (
+      /** @type {PerformanceNavigationTiming[]} */
+      window2.performance.getEntriesByType("navigation")
+    );
+    if (navigation && navigation.type !== "navigate") return;
+    (_a = document2.getElementById(hash.slice(1))) == null ? void 0 : _a.scrollIntoView();
+  };
 
   // src/features/problem-list/topic-headings.js
   var SORT_SELECT_STYLE = "margin-left:10px; font-size: 0.6em; font-weight: normal; vertical-align: middle; cursor: pointer;";
@@ -693,6 +702,7 @@ ${sortOptionsHtml("\n")}
       content.insertBefore(tableOfContents, firstHeading);
     }
     bindFlattenToggle({ document: document2, checkbox, dashboard, tableOfContents, flatList });
+    scrollToLinkedTopic(deps);
   };
 
   // src/features/problem-navigation.js
@@ -901,6 +911,7 @@ ${sortOptionsHtml("\n")}
   };
 
   // src/ui/styles.js
+  var DARK_MODE = ':root:has(#styles-dark:not([rel~="alternate"]))';
   var STYLES = `
     .ext-container {
         margin: 0 0 1.2em;
@@ -957,19 +968,33 @@ ${sortOptionsHtml("\n")}
     .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; }
     .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; }
     .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; }
-    body.dark .ext-container { color: #e0e0e0; }
-    body.dark .ext-summary { color: inherit; }
-    body.dark .ext-stat-solved { color: #4ade80; }
-    body.dark .ext-stat-unsolved { color: #f87171; }
-    body.dark .ext-dashboard-settings { border-top-color: #777; }
-    body.dark .ext-unsolved > summary,
-    body.dark .ext-unsolved-list a { color: #ff8a8a; }
-    body.dark .ext-tag-results a { color: #8ab4f8; }
-    body.dark .ext-badge { background-color: #333; color: #ccc; }
-    body.dark .ext-topic-stats { color: #aaa; }
-    body.dark .ext-toc-list a { color: #8ab4f8; }
-    body.dark .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
-    body.dark .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
+    ${DARK_MODE} .ext-container { color: #e0e0e0; }
+    ${DARK_MODE} .ext-summary { color: inherit; }
+    ${DARK_MODE} .ext-stat-solved { color: #4ade80; }
+    ${DARK_MODE} .ext-stat-unsolved { color: #f87171; }
+    ${DARK_MODE} .ext-dashboard-settings { border-top-color: #777; }
+    ${DARK_MODE} .ext-unsolved > summary,
+    ${DARK_MODE} .ext-unsolved-list a { color: #ff8a8a; }
+    ${DARK_MODE} .ext-tag-results a { color: #8ab4f8; }
+    ${DARK_MODE} .ext-badge { background-color: #333; color: #ccc; }
+    ${DARK_MODE} .ext-topic-stats { color: #aaa; }
+    ${DARK_MODE} .ext-toc-list a { color: #8ab4f8; }
+    ${DARK_MODE} .ext-toc-list a:hover { background-color: #333; }
+    ${DARK_MODE} .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
+    ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
+    ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
+    ${DARK_MODE} #translate-container select,
+    ${DARK_MODE} .ext-topic-sort,
+    ${DARK_MODE} .ext-flat-sort,
+    ${DARK_MODE} select#lang,
+    ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} #translate-container select:disabled,
+    ${DARK_MODE} select#lang:disabled,
+    ${DARK_MODE} select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); }
+    ${DARK_MODE} form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
+    ${DARK_MODE} .ext-container input[type="checkbox"] { color-scheme: dark; }
+    ${DARK_MODE} .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; }
+    ${DARK_MODE} .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; }
     @media (max-width: 600px) {
         .ext-unsolved-list, .ext-toc-list { columns: 1; }
         .ext-topic-sort { display: block; margin: 7px 0 0; }
@@ -1025,7 +1050,6 @@ ${sortOptionsHtml("\n")}
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetch2(url, { signal: controller.signal });
-      clearTimeout(timer);
       if (!response.ok) throw new Error("HTTP error");
       return await response.json();
     } finally {
@@ -1060,6 +1084,24 @@ ${sortOptionsHtml("\n")}
     return { getTags: createLookup("tags.json"), getTips: createLookup("tips.json") };
   };
 
+  // src/core/source-file.js
+  var FILE_NAMES = /* @__PURE__ */ new Map([
+    ["Assembly", "code.asm"],
+    ["C", "code.c"],
+    ["C++", "code.cpp"],
+    ["Haskell", "code.hs"],
+    ["Java", "code.java"],
+    ["Make", "Makefile"],
+    ["Node.js", "code.js"],
+    ["Pascal", "code.pas"],
+    ["Python2", "code.py"],
+    ["Python3", "code.py"],
+    ["Ruby", "code.rb"],
+    ["Rust", "code.rs"],
+    ["Scala", "code.scala"]
+  ]);
+  var getSourceFileName = (language) => FILE_NAMES.get(language) ?? "code.cpp";
+
   // src/data/submission-client.js
   var SUBMIT_URL = "/course/send.php";
   var buildSubmissionForm = ({ csrfToken, problemId, language, option, file }) => {
@@ -1070,7 +1112,7 @@ ${sortOptionsHtml("\n")}
     if (option !== null) form.append("option", option);
     form.append("target", "problemset");
     form.append("type", "course");
-    form.append("file", file, "code.cpp");
+    form.append("file", file, getSourceFileName(language));
     return form;
   };
   var createSubmissionClient = ({ fetch: fetch2 }) => ({

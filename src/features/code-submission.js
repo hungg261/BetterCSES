@@ -33,7 +33,8 @@ const readSubmission = (document, problemId, file) => {
 };
 
 /**
- * Sends pasted code (or the chosen file) when the submit button is clicked.
+ * Sends pasted code when the submit button is clicked. With nothing pasted, the form is left to
+ * the browser, so a chosen file is sent exactly once.
  *
  * @param {Pick<import("../types").Services, "document" | "pathname" | "submissions" | "navigate">} deps
  */
@@ -52,13 +53,7 @@ export const handleSubmitButton = ({ document, pathname, submissions, navigate }
 
     button.addEventListener("click", (event) => {
         const code = /** @type {HTMLTextAreaElement | null} */ (queryElement(document, "#code"))?.value;
-        if (!code) {
-            // The browser's own submission still happens in this case.
-            const chosen = /** @type {HTMLInputElement | null} */ (queryElement(document, "input[type='file']"))
-                ?.files?.[0];
-            if (chosen) upload(chosen);
-            return;
-        }
+        if (!code) return;
         upload(new Blob([code], { type: "text/plain" }));
         event.preventDefault();
     });

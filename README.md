@@ -1,4 +1,4 @@
-# BetterCSES v1.3.0
+# BetterCSES v1.4.0
 
 **BetterCSES** is a browser extension designed to enhance the user experience on the CSES Online Judge. This project is a fork of [CSES Helper](https://github.com/dada878/CSES-Helper).
 
@@ -43,6 +43,8 @@ npm run check      # build, lint, type-check and every test
 | `src/content`, `src/popup` | Entry points. `content/services.js` is where browser APIs are wired up. |
 
 Tests live in `test/`: `unit` and `component` exercise `src/`; `characterization` runs the built scripts in jsdom; `e2e` loads the extension into an installed Chrome with the network sandboxed (set `CHROME_PATH` if it is not found; skipped when there is none). Do not update snapshots (`-u`) unless a change in behaviour is intended.
+
+GitHub Actions runs `npm run check` on every push and pull request, and fails when `js/` was not rebuilt from `src/`.
 
 Run tests through the npm scripts rather than `npx vitest`: on Windows, Vitest fails when the drive letter is lowercase (as in many VS Code terminals), and `scripts/vitest.mjs` works around that.
 

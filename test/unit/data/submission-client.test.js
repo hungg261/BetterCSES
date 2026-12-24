@@ -27,6 +27,12 @@ describe("submission form", () => {
         await expect(form.get("file").text()).resolves.toBe("int main() {}");
     });
 
+    it("names the file after the language", () => {
+        const file = buildSubmissionForm({ ...submission, language: "Python3" }).get("file");
+
+        expect(file.name).toBe("code.py");
+    });
+
     it("leaves the option out when there is none, but keeps an empty one", () => {
         expect(names(buildSubmissionForm({ ...submission, option: null }))).not.toContain("option");
         expect(buildSubmissionForm({ ...submission, option: "" }).get("option")).toBe("");

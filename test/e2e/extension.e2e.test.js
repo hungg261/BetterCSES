@@ -3,23 +3,30 @@
 // from fixtures, so nothing ever reaches cses.fi, GitHub or Google.
 //
 // EXT_DIR      extension directory to load (default: repository root)
-// CHROME_PATH  browser executable (default: the usual install locations)
+// CHROME_PATH  browser executable (default: the usual install locations). Without a browser the
+//              suite is skipped, but a CHROME_PATH that does not exist is an error.
 
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer-core";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { REMOTE_TAGS, REMOTE_TIPS, listPage, resultPage, submitPage, taskPage } from "../support/fixtures.js";
+import { findLightSurfaces } from "../support/light-surfaces.js";
+import { findLowContrastText } from "../support/low-contrast.js";
 import { serializeDom } from "../support/serialize-dom.js";
 
 const EXT_DIR = process.env.EXT_DIR
     ? resolve(process.env.EXT_DIR)
     : resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
+const { CHROME_PATH } = process.env;
+if (CHROME_PATH && !existsSync(CHROME_PATH)) throw new Error(`CHROME_PATH does not exist: ${CHROME_PATH}`);
+
 const CHROME = [
-    process.env.CHROME_PATH,
+    CHROME_PATH,
     "C:/Program Files/Google/Chrome/Application/chrome.exe",
     "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -30,6 +37,15 @@ const CHROME = [
 const CORS = { "Access-Control-Allow-Origin": "*" };
 const json = (data) => ({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(data) });
 const html = (body) => ({ status: 200, contentType: "text/html; charset=utf-8", body });
+const css = (body) => ({ status: 200, contentType: "text/css", body });
+
+// Stand-ins for CSES's two themes, with just the declarations that reach the extension's text.
+const STYLESHEETS = {
+    "/cses.css": "body{background:#fff;color:#000}",
+    "/cses-dark.css":
+        "body{background:#181818;color:#fff}a:link{color:#5cafff}a:visited{color:#93c3f2}a:hover{color:#fff}" +
+        'input[type="submit"],button{color:#fff;background:#303030}textarea{color:#fff;background:#181818}',
+};
 
 function answer(url) {
     const { hostname, pathname, searchParams } = new URL(url);
@@ -41,10 +57,12 @@ function answer(url) {
         return json([[[`[vi] ${text}`, text]]]);
     }
     if (hostname !== "cses.fi") return null;
+    if (pathname in STYLESHEETS) return css(STYLESHEETS[pathname]);
 
     const problem = pathname.match(/^\/problemset\/(task|submit)\/(\d+)/);
     if (problem?.[1] === "task") return html(taskPage({ id: Number(problem[2]) }));
     if (problem?.[1] === "submit") return html(submitPage({ id: Number(problem[2]) }));
+    if (pathname === "/problemset/result/1000/") return html(resultPage({ actionBar: false }));
     if (pathname.startsWith("/problemset/result/")) return html(resultPage());
     if (pathname === "/problemset/") return html(listPage());
     if (pathname === "/course/send.php") return html("<!DOCTYPE html><body>received</body>");
@@ -83,9 +101,9 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     });
 
-    async function visit(url) {
-        const page = await browser.newPage();
-        openPages.push(page);
+    async function visit(url, existing) {
+        const page = existing ?? (await browser.newPage());
+        if (!existing) openPages.push(page);
         const session = { page, requests: [], dialogs: [], errors: [], posts: [] };
 
         await page.setRequestInterception(true);
@@ -93,8 +111,17 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
             const target = request.url();
             if (target.startsWith("chrome-extension://")) return request.continue();
             if (target.endsWith("/favicon.ico")) return request.respond({ status: 404 });
-            session.requests.push(`${request.method()} ${target.replaceAll(extensionId, "<id>")}`);
-            if (request.method() === "POST") session.posts.push((await request.fetchPostData()) ?? "");
+            if (request.resourceType() !== "stylesheet") {
+                session.requests.push(`${request.method()} ${target.replaceAll(extensionId, "<id>")}`);
+            }
+            // Only the extension's own uploads are read: asking Chrome for the body of a form that
+            // carries a file never gets an answer.
+            if (request.method() === "POST" && !request.isNavigationRequest()) {
+                session.posts.push((await request.fetchPostData()) ?? "");
+            }
+            // Like a real server, take a moment over uploads. Otherwise the reply to a background
+            // upload can cancel the form's own submission before it is sent, hiding a double upload.
+            if (request.method() === "POST") await sleep(500);
             const response = answer(target);
             return response ? request.respond(response) : request.abort();
         });
@@ -141,6 +168,21 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         await Promise.all([page.waitForNavigation(), page.click(".ext-tag-controls button:nth-of-type(2)")]);
         expect(page.url()).toBe("https://cses.fi/problemset/task/1083");
         expect(dialogs).toEqual(["Randomly selected: [1083] Missing Number\n\nOpen this problem?"]);
+        expect(errors).toEqual([]);
+    });
+
+    it("opens a table-of-contents address at its topic, with the dashboard", async () => {
+        const page = await browser.newPage();
+        openPages.push(page);
+        // Short enough for the linked topic to start below the fold.
+        await page.setViewport({ width: 800, height: 150 });
+        const { errors } = await visit("https://cses.fi/problemset/#topic-2", page);
+        await page.waitForSelector(".ext-dashboard");
+
+        await page.waitForFunction(() => {
+            const { top } = document.getElementById("topic-2").getBoundingClientRect();
+            return window.scrollY > 0 && top > -1 && top < window.innerHeight;
+        });
         expect(errors).toEqual([]);
     });
 
@@ -209,6 +251,19 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         expect(errors).toEqual([]);
     });
 
+    it("submits a chosen file exactly once", async () => {
+        const solution = join(profile, "solution.py");
+        writeFileSync(solution, "print(1)\n");
+        const { page, requests, errors } = await visit("https://cses.fi/problemset/submit/1083/");
+        await page.waitForSelector("#code");
+
+        await (await page.$("input[type='file']")).uploadFile(solution);
+        await Promise.all([page.waitForNavigation(), page.click("input[type='submit']")]);
+
+        expect(requests.filter((request) => request.startsWith("POST"))).toEqual(["POST https://cses.fi/course/send.php"]);
+        expect(errors).toEqual([]);
+    });
+
     it("copies a submission from a result page", async () => {
         const { page, errors } = await visit("https://cses.fi/problemset/result/999/");
         await page.waitForSelector(".content .nav li:last-child a");
@@ -218,6 +273,51 @@ describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
         await waitForText(page, ".content .nav li:last-child a", "Copied! :)");
         expect(await clipboard(page)).toMatchSnapshot("clipboard");
         expect(errors).toEqual([]);
+    });
+
+    /** Flips the stylesheets the way CSES's own theme toggle does. */
+    const switchTheme = async (page, theme) => {
+        const [on, off] = theme === "dark" ? ["styles-dark", "styles"] : ["styles", "styles-dark"];
+        await page.evaluate(
+            (enabled, disabled) => {
+                document.getElementById(enabled).setAttribute("rel", "stylesheet");
+                document.getElementById(disabled).setAttribute("rel", "stylesheet alternate");
+            },
+            on,
+            off
+        );
+        const background = theme === "dark" ? "rgb(24, 24, 24)" : "rgb(255, 255, 255)";
+        await page.waitForFunction((c) => getComputedStyle(document.body).backgroundColor === c, {}, background);
+    };
+
+    it.each([
+        ["the problem list", "https://cses.fi/problemset/", ".ext-dashboard", ".ext-toc-list a"],
+        ["a task page", "https://cses.fi/problemset/task/1083", ".nav.sidebar details li", null],
+        ["a result page", "https://cses.fi/problemset/result/1000/", ".ext-copy-link", ".ext-copy-link"],
+        ["the submit page", "https://cses.fi/problemset/submit/1083/", "#code", null],
+    ])("keeps its own text readable on %s when the theme changes", async (_name, url, ready, hovered) => {
+        const { page } = await visit(url);
+        await page.waitForSelector(ready);
+        if (await page.$(".ext-tag-browser")) {
+            await page.click(".ext-tag-browser > summary");
+            await page.waitForSelector(".ext-tag-option");
+        }
+        await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
+        const unreadable = async () => {
+            const found = await page.evaluate(findLowContrastText);
+            if (hovered) {
+                await page.hover(hovered);
+                found.push(...(await page.evaluate(findLowContrastText)));
+            }
+            return found;
+        };
+
+        expect(await unreadable()).toEqual([]);
+        await switchTheme(page, "dark");
+        expect(await unreadable()).toEqual([]);
+        expect(await page.evaluate(findLightSurfaces)).toEqual([]);
+        await switchTheme(page, "light");
+        expect(await unreadable()).toEqual([]);
     });
 
     it("opens a problem from the popup", async () => {

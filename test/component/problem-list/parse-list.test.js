@@ -9,7 +9,7 @@ describe("parseProblemList", () => {
         const { headingCount, topics, generalHeadings } = parseProblemList(document);
 
         expect(headingCount).toBe(3);
-        expect(generalHeadings).toEqual([]);
+        expect(generalHeadings.map((h) => h.textContent)).toEqual(["General"]);
         expect(topics.map((t) => [t.title, t.headingIndex, t.problems.length])).toEqual([
             ["Introductory Problems", 1, 4],
             ["Sorting and Searching", 2, 3],
@@ -43,12 +43,12 @@ describe("parseProblemList", () => {
         expect(problem).toMatchObject({ id: undefined, title: "", url: "", status: "untouched", solvers: 0, acRate: 0 });
     });
 
-    it("reports later General headings and skips headings without a list", () => {
+    it("reports General headings, the first one included, and skips headings without a list", () => {
         usePage(`<h2>General</h2><h2>News</h2><p></p><h2>General rules</h2><ul class="task-list"></ul>`);
         const { topics, generalHeadings } = parseProblemList(document);
 
         expect(topics).toEqual([]);
-        expect(generalHeadings.map((h) => h.textContent)).toEqual(["General rules"]);
+        expect(generalHeadings.map((h) => h.textContent)).toEqual(["General", "General rules"]);
     });
 
     it("takes the title from the heading's own text, not from its children", () => {
@@ -56,6 +56,13 @@ describe("parseProblemList", () => {
 <h2><em>Trees</em></h2><ul class="task-list"></ul>`);
 
         expect(parseProblemList(document).topics.map((t) => t.title)).toEqual(["Geometry", "Trees"]);
+    });
+
+    it("never treats the first heading as a topic", () => {
+        usePage(`<h2>Welcome</h2><ul class="task-list"><li class="task"><a href="/problemset/task/1">A</a></ul>`);
+        const { topics, generalHeadings } = parseProblemList(document);
+
+        expect([topics, generalHeadings]).toEqual([[], []]);
     });
 
     it("finds nothing on an empty page", () => {

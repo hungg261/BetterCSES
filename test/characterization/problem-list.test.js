@@ -290,12 +290,11 @@ describe("problem list routing and unusual markup", () => {
         expect(page.$$(".ext-dashboard")).toHaveLength(1);
     });
 
-    // Existing behaviour, kept on purpose: following a table-of-contents link and reloading
-    // leaves "#topic-1" in the URL, which no longer matches the list route.
-    it("does not enhance the list when the URL carries a topic anchor", async () => {
-        const page = await openList({ url: "https://cses.fi/problemset/#topic-1" });
+    it("enhances the list and opens it at the linked topic when the URL carries an anchor", async () => {
+        const page = await openList({ url: "https://cses.fi/problemset/#topic-2" });
 
-        expect(page.$$(".ext-dashboard")).toHaveLength(0);
+        expect(page.$$(".ext-dashboard")).toHaveLength(1);
+        expect(page.log).toEqual([["scrollIntoView", "topic-2"]]);
     });
 
     it("adds nothing to a page without headings", async () => {
@@ -304,7 +303,7 @@ describe("problem list routing and unusual markup", () => {
         expect(page.$$(".ext-dashboard, .ext-toc")).toHaveLength(0);
     });
 
-    it("skips headings without a task list and hides later General sections", async () => {
+    it("skips headings without a task list and hides General sections", async () => {
         const html = `<!DOCTYPE html><body><div class="content">
 <h2>General</h2><ul class="task-list"><li class="text"><a href="/problemset/text/1">Intro</a></ul>
 <h2>Announcements</h2><p>none</p>

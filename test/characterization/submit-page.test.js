@@ -57,10 +57,9 @@ describe("submit page", () => {
         await page.advance(300);
         expect(page.$("#option").value).toBe("C++20");
 
-        // The second step re-announces the language, not the option.
         expect(page.log).toEqual([
             ["storage.set", { language: "Python3" }],
-            ["storage.set", { language: "Python3" }],
+            ["storage.set", { option: "C++20" }],
         ]);
     });
 
@@ -68,10 +67,7 @@ describe("submit page", () => {
         const page = await openSubmit();
         await page.advance(600);
 
-        expect(page.log).toEqual([
-            ["storage.set", { language: "C++" }],
-            ["storage.set", { language: "C++" }],
-        ]);
+        expect(page.log).toEqual([["storage.set", { language: "C++" }]]);
     });
 
     it("remembers what the user selects", async () => {
@@ -92,6 +88,15 @@ describe("submit page", () => {
 
         expect(kinds(page)).toEqual(["fetch", "navigate"]);
         expect(page.log).toMatchSnapshot();
+    });
+
+    it("names pasted code after the chosen language", async () => {
+        const page = await openSubmit();
+        await page.change("#lang", "Python3");
+        page.$("#code").value = "print(1)";
+        await page.click(submitButton);
+
+        expect(posts(page)[0][3].at(-1)).toEqual(["file", { name: "code.py", type: "text/plain", text: "print(1)" }]);
     });
 
     it("omits the option when it is disabled", async () => {
@@ -119,15 +124,12 @@ describe("submit page", () => {
         expect(kinds(page)).toEqual(["fetch"]);
     });
 
-    // Existing behaviour, kept on purpose: with a chosen file and an empty code box the file is
-    // uploaded by the extension and the form is submitted by the browser as well.
-    it("uploads a chosen file and still lets the form submit", async () => {
+    it("sends a chosen file once, through the form itself", async () => {
         const page = await openSubmit();
         attachFile(page, "solution.py", "print(1)");
         await page.click(submitButton);
 
-        expect(kinds(page).sort()).toEqual(["fetch", "native form submit", "navigate"]);
-        expect(posts(page)[0][3].at(-1)).toEqual(["file", { name: "code.cpp", type: "text/x-python", text: "print(1)" }]);
+        expect(kinds(page)).toEqual(["native form submit"]);
     });
 
     it("leaves an empty submission to the browser", async () => {
