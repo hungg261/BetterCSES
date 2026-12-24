@@ -1,0 +1,239 @@
+// Loads the unpacked extension into an installed Chrome and drives it like a user would.
+// The network is fully sandboxed: DNS resolution is disabled and every request is answered
+// from fixtures, so nothing ever reaches cses.fi, GitHub or Google.
+//
+// EXT_DIR      extension directory to load (default: repository root)
+// CHROME_PATH  browser executable (default: the usual install locations)
+
+import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import puppeteer from "puppeteer-core";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { REMOTE_TAGS, REMOTE_TIPS, listPage, resultPage, submitPage, taskPage } from "../support/fixtures.js";
+import { serializeDom } from "../support/serialize-dom.js";
+
+const EXT_DIR = process.env.EXT_DIR
+    ? resolve(process.env.EXT_DIR)
+    : resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+
+const CHROME = [
+    process.env.CHROME_PATH,
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+    "/usr/bin/chromium",
+].find((path) => path && existsSync(path));
+
+const CORS = { "Access-Control-Allow-Origin": "*" };
+const json = (data) => ({ status: 200, contentType: "application/json", headers: CORS, body: JSON.stringify(data) });
+const html = (body) => ({ status: 200, contentType: "text/html; charset=utf-8", body });
+
+function answer(url) {
+    const { hostname, pathname, searchParams } = new URL(url);
+    if (hostname === "raw.githubusercontent.com") {
+        return json(pathname.endsWith("tags.json") ? REMOTE_TAGS : REMOTE_TIPS);
+    }
+    if (hostname === "translate.googleapis.com") {
+        const text = searchParams.get("q");
+        return json([[[`[vi] ${text}`, text]]]);
+    }
+    if (hostname !== "cses.fi") return null;
+
+    const problem = pathname.match(/^\/problemset\/(task|submit)\/(\d+)/);
+    if (problem?.[1] === "task") return html(taskPage({ id: Number(problem[2]) }));
+    if (problem?.[1] === "submit") return html(submitPage({ id: Number(problem[2]) }));
+    if (pathname.startsWith("/problemset/result/")) return html(resultPage());
+    if (pathname === "/problemset/") return html(listPage());
+    if (pathname === "/course/send.php") return html("<!DOCTYPE html><body>received</body>");
+    return null;
+}
+
+describe.skipIf(!CHROME)("extension loaded in Chrome", () => {
+    let browser;
+    let profile;
+    let extensionId;
+    const openPages = [];
+
+    beforeAll(async () => {
+        profile = mkdtempSync(join(tmpdir(), "bettercses-e2e-"));
+        browser = await puppeteer.launch({
+            executablePath: CHROME,
+            headless: true,
+            pipe: true,
+            enableExtensions: true,
+            userDataDir: profile,
+            args: ["--host-resolver-rules=MAP * ~NOTFOUND", "--no-first-run", "--no-default-browser-check"],
+        });
+        const extension = await browser.installExtension(EXT_DIR);
+        extensionId = typeof extension === "string" ? extension : extension.id;
+        await browser
+            .defaultBrowserContext()
+            .overridePermissions("https://cses.fi", ["clipboard-read", "clipboard-sanitized-write"]);
+    });
+
+    afterEach(async () => {
+        await Promise.all(openPages.splice(0).map((page) => page.close()));
+    });
+
+    afterAll(async () => {
+        await browser?.close();
+        rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+    });
+
+    async function visit(url) {
+        const page = await browser.newPage();
+        openPages.push(page);
+        const session = { page, requests: [], dialogs: [], errors: [], posts: [] };
+
+        await page.setRequestInterception(true);
+        page.on("request", async (request) => {
+            const target = request.url();
+            if (target.startsWith("chrome-extension://")) return request.continue();
+            if (target.endsWith("/favicon.ico")) return request.respond({ status: 404 });
+            session.requests.push(`${request.method()} ${target.replaceAll(extensionId, "<id>")}`);
+            if (request.method() === "POST") session.posts.push((await request.fetchPostData()) ?? "");
+            const response = answer(target);
+            return response ? request.respond(response) : request.abort();
+        });
+        page.on("dialog", async (dialog) => {
+            session.dialogs.push(dialog.message());
+            await dialog.accept();
+        });
+        page.on("pageerror", (error) => session.errors.push(error.message));
+
+        await page.goto(url, { waitUntil: "load" });
+        return session;
+    }
+
+    const dom = (page, selector = "body") => page.evaluate(serializeDom, selector);
+    const waitForText = (page, selector, text) =>
+        page.waitForFunction((s, t) => document.querySelector(s)?.textContent === t, {}, selector, text);
+    const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText());
+    const injectedStyles = (page) =>
+        page.$$eval("head style", (styles) => styles.map((s) => s.textContent.replace(/\s+/g, " ").trim()));
+
+    it("enhances the problem list: dashboard, sorting, flattening and tag browsing", async () => {
+        const { page, requests, dialogs, errors } = await visit("https://cses.fi/problemset/");
+        await page.waitForSelector(".ext-dashboard");
+        expect(await dom(page)).toMatchSnapshot("initial");
+        expect(await injectedStyles(page)).toMatchSnapshot("styles");
+        expect(await page.$eval(".ext-unsolved-list", (el) => getComputedStyle(el).columnCount)).toBe("2");
+
+        await page.select("#topic-1 select", "acRate");
+        expect(await dom(page, "#topic-1 + .ext-topic-stats + .task-list")).toMatchSnapshot("topic by AC rate");
+
+        await page.click(".ext-setting-toggle input");
+        await page.select(".ext-flat-sort", "solvers");
+        expect(await dom(page, ".content")).toMatchSnapshot("flattened by solvers");
+        await page.click(".ext-setting-toggle input");
+
+        await page.click(".ext-tag-browser > summary");
+        await waitForText(page, ".ext-tag-result-count", "7 problems");
+        await page.click('.ext-tag-option input[value="math"]');
+        await page.click(".ext-tag-exclude input");
+        expect(await dom(page, ".ext-tag-browser")).toMatchSnapshot("math, solved excluded");
+        // Taken before leaving the page: the next page makes its own requests at its own pace.
+        expect(requests).toMatchSnapshot("requests");
+
+        await Promise.all([page.waitForNavigation(), page.click(".ext-tag-controls button:nth-of-type(2)")]);
+        expect(page.url()).toBe("https://cses.fi/problemset/task/1083");
+        expect(dialogs).toEqual(["Randomly selected: [1083] Missing Number\n\nOpen this problem?"]);
+        expect(errors).toEqual([]);
+    });
+
+    it("enhances a task page: samples, tags, tips and translation", async () => {
+        const { page, requests, errors } = await visit("https://cses.fi/problemset/task/1083");
+        await page.waitForFunction(() => document.querySelectorAll(".nav.sidebar details").length === 2);
+        expect(await dom(page)).toMatchSnapshot("initial");
+
+        await page.click(".ext-pre-header button");
+        await waitForText(page, ".ext-pre-header button", "Copied!");
+        expect(await clipboard(page)).toMatchSnapshot("clipboard");
+
+        await page.select("#translate-container select", "vi");
+        await page.waitForFunction(() => !document.querySelector("#translate-container select").disabled);
+        expect(await dom(page, ".content")).toMatchSnapshot("translated");
+        expect(requests).toMatchSnapshot("requests");
+        expect(errors).toEqual([]);
+    });
+
+    it("navigates between problems, returns to the top and opens the submit page", async () => {
+        const { page, errors } = await visit("https://cses.fi/problemset/task/1083");
+        await page.waitForSelector('button[title="Next Problem"]');
+
+        await page.evaluate(() => {
+            document.body.style.minHeight = "3000px";
+            window.scrollTo(0, 800);
+        });
+        await page.waitForFunction(() => document.querySelector('button[title="Back to Top"]').style.opacity === "1");
+        await page.click('button[title="Back to Top"]');
+        await page.waitForFunction(() => window.scrollY === 0);
+
+        const next = await page.$('button[title="Next Problem"]');
+        const box = await next.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.waitForFunction(
+            () => document.querySelector('button[title="Next Problem"]').parentElement.style.opacity === "1"
+        );
+        await Promise.all([page.waitForNavigation(), next.click()]);
+        expect(page.url()).toBe("https://cses.fi/problemset/task/1069");
+
+        await page.waitForSelector('button[title="Previous Problem"]');
+        await page.keyboard.down("Control");
+        await Promise.all([page.waitForNavigation(), page.keyboard.press("Enter")]);
+        await page.keyboard.up("Control");
+        expect(page.url()).toBe("https://cses.fi/problemset/submit/1069/");
+        expect(errors).toEqual([]);
+    });
+
+    it("remembers the chosen language and uploads pasted code", async () => {
+        const { page, posts, errors } = await visit("https://cses.fi/problemset/submit/1083/");
+        await page.waitForSelector("#code");
+        expect(await dom(page, "form")).toMatchSnapshot("form");
+
+        await page.select("#lang", "Python3");
+        await page.select("#option", "C++20");
+        await page.reload({ waitUntil: "load" });
+        await page.waitForFunction(
+            () => document.querySelector("#lang").value === "Python3" && document.querySelector("#option").value === "C++20"
+        );
+
+        await page.type("#code", "print(1)");
+        await Promise.all([page.waitForNavigation(), page.click("input[type='submit']")]);
+        expect(page.url()).toBe("https://cses.fi/course/send.php");
+        const body = posts[0].replace(/-+WebKitFormBoundary\w+/g, "--boundary").replace(/\r\n/g, "\n");
+        expect(body).toMatchSnapshot("multipart body");
+        expect(errors).toEqual([]);
+    });
+
+    it("copies a submission from a result page", async () => {
+        const { page, errors } = await visit("https://cses.fi/problemset/result/999/");
+        await page.waitForSelector(".content .nav li:last-child a");
+        expect(await dom(page, ".content")).toMatchSnapshot("result");
+
+        await page.click(".content .nav li:last-child");
+        await waitForText(page, ".content .nav li:last-child a", "Copied! :)");
+        expect(await clipboard(page)).toMatchSnapshot("clipboard");
+        expect(errors).toEqual([]);
+    });
+
+    it("opens a problem from the popup", async () => {
+        const popup = await browser.newPage();
+        openPages.push(popup);
+        const errors = [];
+        popup.on("pageerror", (error) => errors.push(error.message));
+        await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+        // The browser applies autofocus some time after load.
+        await popup.waitForFunction(() => document.activeElement?.id === "problemInput");
+        expect(await dom(popup)).toMatchSnapshot("popup");
+
+        await popup.type("#problemInput", "1068");
+        await popup.keyboard.press("Enter");
+        const target = await browser.waitForTarget((t) => t.url() === "https://cses.fi/problemset/task/1068");
+        openPages.push(await target.page());
+        expect(errors).toEqual([]);
+    });
+});

@@ -1,0 +1,25 @@
+{
+    "name": "bettercses",
+    "private": true,
+    "description": "Improvements for the CSES Online Judge",
+    "type": "module",
+    "engines": {
+        "node": ">=22.22"
+    },
+    "scripts": {
+        "test:characterization": "vitest run --project characterization",
+        "test:e2e": "vitest run --project e2e"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/chrome": "^0.3.10",
+        "@vitest/coverage-v8": "^5.1.2",
+        "esbuild": "^0.28.2",
+        "eslint": "^10.17.0",
+        "globals": "^17.15.1",
+        "jsdom": "^31.3.0",
+        "puppeteer-core": "^26.3.0",
+        "typescript": "^7.1.2",
+        "vitest": "^5.1.2"
+    }
+}

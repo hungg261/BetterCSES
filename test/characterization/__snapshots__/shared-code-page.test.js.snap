@@ -1,0 +1,90 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pages outside the problem set routes > only adds the floating back-to-top button 1`] = `
+"<body class="with-sidebar norm-width">
+  <div class="skeleton">
+    <div class="content-wrapper">
+      <div class="content">
+        " "
+        <h3>
+          "Submission details"
+        " "
+        <ul class="nav">
+          <li>
+            <a href="#">
+              "Share code"
+        " "
+        <pre class="prettyprint">
+          "#include <iostream>\\nint main() {}\\n"
+        " "
+  <button style="background-color: rgb(233, 236, 239); border-radius: 0px; border: 1px solid rgb(0, 0, 0); bottom: 30px; box-sizing: border-box; color: rgb(0, 0, 0); cursor: pointer; display: none; font-size: 20px; font-weight: bold; height: 40px; line-height: 38px; padding: 0px; position: fixed; right: 30px; text-align: center; transition: opacity 0.3s ease-in-out; width: 40px; z-index: 10000" title="Back to Top">
+    "↑""
+`;
+
+exports[`paste page > adds a copy entry to the action bar and moves the bar above the code 1`] = `
+"<div class="content">
+  " "
+  <h3>
+    "Submission details"
+  " "
+  <ul class="nav" style="margin-bottom: 10px">
+    <li>
+      <a href="#">
+        "Share code"
+    <li style="cursor: pointer">
+      " "
+      <a>
+        "Copy to clipboard"
+      " "
+  <pre class="prettyprint">
+    "#include <iostream>\\nint main() {}\\n"
+  " ""
+`;
+
+exports[`paste page > adds its own copy bar when there is no action bar 1`] = `
+"<div class="content">
+  " "
+  <h3>
+    "Submission details"
+  " "
+  <div style="display: flex; font-family: sans-serif; font-size: 0.9em; justify-content: flex-end; margin-bottom: 8px">
+    <a style="color: rgb(0, 102, 204); cursor: pointer; font-weight: bold">
+      "Copy to clipboard"
+  <pre class="prettyprint">
+    "#include <iostream>\\nint main() {}\\n"
+  " ""
+`;
+
+exports[`result page > adds a copy entry to the action bar and moves the bar above the code 1`] = `
+"<div class="content">
+  " "
+  <h3>
+    "Submission details"
+  " "
+  <ul class="nav" style="margin-bottom: 10px">
+    <li>
+      <a href="#">
+        "Share code"
+    <li style="cursor: pointer">
+      " "
+      <a>
+        "Copy to clipboard"
+      " "
+  <pre class="prettyprint">
+    "#include <iostream>\\nint main() {}\\n"
+  " ""
+`;
+
+exports[`result page > adds its own copy bar when there is no action bar 1`] = `
+"<div class="content">
+  " "
+  <h3>
+    "Submission details"
+  " "
+  <div style="display: flex; font-family: sans-serif; font-size: 0.9em; justify-content: flex-end; margin-bottom: 8px">
+    <a style="color: rgb(0, 102, 204); cursor: pointer; font-weight: bold">
+      "Copy to clipboard"
+  <pre class="prettyprint">
+    "#include <iostream>\\nint main() {}\\n"
+  " ""
+`;
