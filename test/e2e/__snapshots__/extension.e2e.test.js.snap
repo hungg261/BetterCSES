@@ -122,6 +122,44 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
                 "Copy"
             <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
               "raw data"
+        <section class="ext-quick-submit" id="ext-quick-submit">
+          <h2 class="ext-quick-title">
+            "Quick Submit"
+          <textarea aria-label="Source code" class="ext-quick-code" placeholder="Paste your code here... (Ctrl+Enter submits)" prop:value="" spellcheck="false">
+          <div class="ext-quick-controls">
+            <label>
+              "Language: "
+              <select class="ext-quick-language" prop:value="">
+                <option value="">
+                  "?"
+                <option value="Assembly">
+                  "Assembly"
+                <option value="C">
+                  "C"
+                <option value="C++">
+                  "C++"
+                <option value="Haskell">
+                  "Haskell"
+                <option value="Java">
+                  "Java"
+                <option value="Node.js">
+                  "Node.js"
+                <option value="Pascal">
+                  "Pascal"
+                <option value="Python3">
+                  "Python3"
+                <option value="Ruby">
+                  "Ruby"
+                <option value="Rust">
+                  "Rust"
+                <option value="Scala">
+                  "Scala"
+            <label hidden="">
+              "Option: "
+              <select class="ext-quick-option" prop:value="">
+            <button class="ext-quick-button" title="Submit (Ctrl+Enter)" type="button">
+              "Submit"
+          <div class="ext-quick-status" role="status">
       <div class="nav sidebar">
         <h4>
           "Introductory Problems"
@@ -264,7 +302,45 @@ exports[`extension loaded in Chrome > enhances a task page: samples, tags, tips 
         <button style="background: none; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; cursor: pointer">
           "Copy"
       <pre style="background-color: transparent; border-color: currentcolor; border-image: none; border-style: none; border-width: medium; margin: 0px; padding: 12px">
-        "raw data""
+        "raw data"
+  <section class="ext-quick-submit" id="ext-quick-submit">
+    <h2 class="ext-quick-title">
+      "Quick Submit"
+    <textarea aria-label="Source code" class="ext-quick-code" placeholder="Paste your code here... (Ctrl+Enter submits)" prop:value="" spellcheck="false">
+    <div class="ext-quick-controls">
+      <label>
+        "Language: "
+        <select class="ext-quick-language" prop:value="">
+          <option value="">
+            "?"
+          <option value="Assembly">
+            "Assembly"
+          <option value="C">
+            "C"
+          <option value="C++">
+            "C++"
+          <option value="Haskell">
+            "Haskell"
+          <option value="Java">
+            "Java"
+          <option value="Node.js">
+            "Node.js"
+          <option value="Pascal">
+            "Pascal"
+          <option value="Python3">
+            "Python3"
+          <option value="Ruby">
+            "Ruby"
+          <option value="Rust">
+            "Rust"
+          <option value="Scala">
+            "Scala"
+      <label hidden="">
+        "Option: "
+        <select class="ext-quick-option" prop:value="">
+      <button class="ext-quick-button" title="Submit (Ctrl+Enter)" type="button">
+        "Submit"
+    <div class="ext-quick-status" role="status">"
 `;
 
 exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > flattened by solvers 1`] = `
@@ -727,7 +803,7 @@ exports[`extension loaded in Chrome > enhances the problem list: dashboard, sort
 
 exports[`extension loaded in Chrome > enhances the problem list: dashboard, sorting, flattening and tag browsing > styles 1`] = `
 [
-  ".ext-container { margin: 0 0 1.2em; padding: 0; color: inherit; } .ext-summary { cursor: pointer; color: inherit; font-size: 1.17em; font-weight: bold; outline: none; margin: .6em 0; } .ext-dashboard-content { padding-top: 2px; } .ext-stats-line { margin: 0 0 8px; line-height: 1.6; } .ext-stat-solved { color: #198754; } .ext-stat-unsolved { color: #dc3545; } .ext-dashboard-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; padding-top: 7px; border-top: 1px solid gray; } .ext-setting-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; } .ext-unsolved { margin: 7px 0; } .ext-unsolved > summary { cursor: pointer; color: #dc3545; } .ext-unsolved-list { columns: 2; column-gap: 32px; margin: 6px 0; padding-left: 24px; list-style: disc; } .ext-unsolved-list li { padding: 1px 0; break-inside: avoid; } .ext-unsolved-list a { color: #009; text-decoration: none; } .ext-unsolved-list a:hover { text-decoration: underline; } .ext-tag-browser { margin: 10px 0; } .ext-tag-browser > summary { cursor: pointer; } .ext-tag-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; } .ext-tag-filter { display: flex; flex-wrap: wrap; gap: 4px 12px; } .ext-tag-option { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; } .ext-tag-settings { margin: 8px 0 10px; padding: 6px 0; border-bottom: 1px solid gray; } .ext-tag-exclude { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: bold; } .ext-tag-random { font: inherit; font-size: .82em; padding: .15em .6em; cursor: pointer; } .ext-tag-result-count { margin: 6px 0; font-size: .85em; } .ext-tag-results { margin-top: 8px; } .ext-tag-results .task { display: flex; } .ext-flat-container { margin-top: 10px; } .ext-flat-sort { max-width: 100%; margin: 0 0 10px; } .ext-badge { display: inline-block; font-size: .72em; background: #eaeaea; padding: 2px 6px; border-radius: 0; margin-left: 8px; color: #333; vertical-align: middle; } .ext-topic-stats { font-size: .8em; color: #666; margin: -4px 0 10px; font-weight: normal; } .ext-topic-sort { margin-left: 10px; font-size: .68em; font-weight: 500; vertical-align: middle; cursor: pointer; } .ext-toc-list { columns: 2; column-gap: 30px; margin: 10px 0 0; padding: 0; list-style: none; } .ext-toc-list li { margin: 2px 0; break-inside: avoid; } .ext-toc-list a { color: #009; text-decoration: none; } .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; } .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; } .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-container { color: #e0e0e0; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-summary { color: inherit; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-stat-solved { color: #4ade80; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-stat-unsolved { color: #f87171; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-dashboard-settings { border-top-color: #777; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-unsolved > summary, :root:has(#styles-dark:not([rel~="alternate"])) .ext-unsolved-list a { color: #ff8a8a; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-tag-results a { color: #8ab4f8; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-badge { background-color: #333; color: #ccc; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-topic-stats { color: #aaa; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-toc-list a { color: #8ab4f8; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-toc-list a:hover { background-color: #333; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-copy-link { color: #8ab4f8 !important; } :root:has(#styles-dark:not([rel~="alternate"])) #translate-container select, :root:has(#styles-dark:not([rel~="alternate"])) .ext-topic-sort, :root:has(#styles-dark:not([rel~="alternate"])) .ext-flat-sort, :root:has(#styles-dark:not([rel~="alternate"])) select#lang, :root:has(#styles-dark:not([rel~="alternate"])) select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; } :root:has(#styles-dark:not([rel~="alternate"])) #translate-container select:disabled, :root:has(#styles-dark:not([rel~="alternate"])) select#lang:disabled, :root:has(#styles-dark:not([rel~="alternate"])) select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); } :root:has(#styles-dark:not([rel~="alternate"])) form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-container input[type="checkbox"] { color-scheme: dark; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; } @media (max-width: 600px) { .ext-unsolved-list, .ext-toc-list { columns: 1; } .ext-topic-sort { display: block; margin: 7px 0 0; } }",
+  ".ext-container { margin: 0 0 1.2em; padding: 0; color: inherit; } .ext-summary { cursor: pointer; color: inherit; font-size: 1.17em; font-weight: bold; outline: none; margin: .6em 0; } .ext-dashboard-content { padding-top: 2px; } .ext-stats-line { margin: 0 0 8px; line-height: 1.6; } .ext-stat-solved { color: #198754; } .ext-stat-unsolved { color: #dc3545; } .ext-dashboard-settings { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 8px; padding-top: 7px; border-top: 1px solid gray; } .ext-setting-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; } .ext-unsolved { margin: 7px 0; } .ext-unsolved > summary { cursor: pointer; color: #dc3545; } .ext-unsolved-list { columns: 2; column-gap: 32px; margin: 6px 0; padding-left: 24px; list-style: disc; } .ext-unsolved-list li { padding: 1px 0; break-inside: avoid; } .ext-unsolved-list a { color: #009; text-decoration: none; } .ext-unsolved-list a:hover { text-decoration: underline; } .ext-tag-browser { margin: 10px 0; } .ext-tag-browser > summary { cursor: pointer; } .ext-tag-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; } .ext-tag-filter { display: flex; flex-wrap: wrap; gap: 4px 12px; } .ext-tag-option { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; } .ext-tag-settings { margin: 8px 0 10px; padding: 6px 0; border-bottom: 1px solid gray; } .ext-tag-exclude { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: bold; } .ext-tag-random { font: inherit; font-size: .82em; padding: .15em .6em; cursor: pointer; } .ext-tag-result-count { margin: 6px 0; font-size: .85em; } .ext-tag-results { margin-top: 8px; } .ext-tag-results .task { display: flex; } .ext-flat-container { margin-top: 10px; } .ext-flat-sort { max-width: 100%; margin: 0 0 10px; } .ext-badge { display: inline-block; font-size: .72em; background: #eaeaea; padding: 2px 6px; border-radius: 0; margin-left: 8px; color: #333; vertical-align: middle; } .ext-topic-stats { font-size: .8em; color: #666; margin: -4px 0 10px; font-weight: normal; } .ext-topic-sort { margin-left: 10px; font-size: .68em; font-weight: 500; vertical-align: middle; cursor: pointer; } .ext-toc-list { columns: 2; column-gap: 30px; margin: 10px 0 0; padding: 0; list-style: none; } .ext-toc-list li { margin: 2px 0; break-inside: avoid; } .ext-toc-list a { color: #009; text-decoration: none; } .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; } .ext-quick-submit { margin-top: 32px; } .ext-quick-title { font-size: 1em; margin: 0 0 8px; } .ext-quick-code { display: block; box-sizing: border-box; width: 100%; height: 240px; min-height: 120px; resize: vertical; font-family: monospace; font-size: 14px; } .ext-quick-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; } .ext-quick-status { margin-top: 8px; } .ext-quick-error { color: #dc3545; } .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; } .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-container { color: #e0e0e0; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-summary { color: inherit; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-stat-solved { color: #4ade80; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-stat-unsolved { color: #f87171; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-dashboard-settings { border-top-color: #777; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-unsolved > summary, :root:has(#styles-dark:not([rel~="alternate"])) .ext-unsolved-list a { color: #ff8a8a; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-tag-results a { color: #8ab4f8; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-badge { background-color: #333; color: #ccc; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-topic-stats { color: #aaa; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-toc-list a { color: #8ab4f8; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-toc-list a:hover { background-color: #333; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-copy-link { color: #8ab4f8 !important; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-quick-error { color: #ff8a8a; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-quick-code { color-scheme: dark; } :root:has(#styles-dark:not([rel~="alternate"])) #translate-container select, :root:has(#styles-dark:not([rel~="alternate"])) .ext-topic-sort, :root:has(#styles-dark:not([rel~="alternate"])) .ext-flat-sort, :root:has(#styles-dark:not([rel~="alternate"])) .ext-quick-submit select, :root:has(#styles-dark:not([rel~="alternate"])) select#lang, :root:has(#styles-dark:not([rel~="alternate"])) select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; } :root:has(#styles-dark:not([rel~="alternate"])) #translate-container select:disabled, :root:has(#styles-dark:not([rel~="alternate"])) .ext-quick-submit select:disabled, :root:has(#styles-dark:not([rel~="alternate"])) select#lang:disabled, :root:has(#styles-dark:not([rel~="alternate"])) select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); } :root:has(#styles-dark:not([rel~="alternate"])) form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-container input[type="checkbox"] { color-scheme: dark; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-floating-button { background-color: #303030 !important; color: #fff !important; border-color: gray !important; } :root:has(#styles-dark:not([rel~="alternate"])) .ext-tag-pill { background-color: #303030 !important; color: #f783ac !important; border-color: #4d4d4d !important; } @media (max-width: 600px) { .ext-unsolved-list, .ext-toc-list { columns: 1; } .ext-topic-sort { display: block; margin: 7px 0 0; } }",
 ]
 `;
 
@@ -814,34 +890,56 @@ exports[`extension loaded in Chrome > remembers the chosen language and uploads 
   " "
   <input name="csrf_token" type="hidden" value="token-123">
   " "
-  <input name="task" type="hidden" value="1083">
+  <script>
+    " var type = []; type[1083] = 0 var options = {\\"C++\\":[\\"C++11\\",\\"C++17\\",\\"C++20\\",\\"C++23\\"],\\"Python2\\":[\\"CPython2\\",\\"PyPy2\\"],\\"Python3\\":[\\"CPython3\\",\\"PyPy3\\"],\\"Rust\\":[2018,2021]} var defaults = {\\"C++\\":\\"C++20\\",\\"Python2\\":\\"PyPy2\\",\\"Python3\\":\\"PyPy3\\",\\"Rust\\":\\"2021\\"} var task = 1083 var optionsPopulated = null; function checkSelects() { var option = document.getElementById(\\"option\\"); var lang = document.getElementById(\\"lang\\"); var optionInput = document.getElementById(\\"optionInput\\"); if (lang.value in options) { if (optionsPopulated != lang.value) { option.innerHTML = \\"\\"; options[lang.value].forEach(function (name) { option.add(new Option(name)); }); option.value = defaults[lang.value]; optionsPopulated = lang.value; } optionInput.style.removeProperty(\\"display\\"); option.disabled = false; } else { optionInput.style.display = \\"none\\"; option.disabled = true; } } window.addEventListener(\\"load\\", function () { checkSelects(); document.getElementById(\\"lang\\").addEventListener(\\"change\\", checkSelects); }, false); "
   " "
   <p>
-    "File: "
+    "Task: Missing Number"
+    <input name="task" type="hidden" value="1083">
+  " "
+  <p>
+    "Code: "
     <input name="file" type="file">
   " "
   <p>
     "Language: "
-    <select id="lang" name="lang" prop:value="C++">
-      <option selected="" value="C++">
+    <select id="lang" name="lang" prop:value="">
+      <option value="">
+        "?"
+      <option value="Assembly">
+        "Assembly"
+      <option value="C">
+        "C"
+      <option value="C++">
         "C++"
+      <option value="Haskell">
+        "Haskell"
+      <option value="Java">
+        "Java"
+      <option value="Node.js">
+        "Node.js"
+      <option value="Pascal">
+        "Pascal"
       <option value="Python3">
         "Python3"
-  " "
-  <p>
-    "Option: "
-    <select id="option" name="option" prop:value="C++17">
-      <option selected="" value="C++17">
-        "C++17"
-      <option value="C++20">
-        "C++20"
+      <option value="Ruby">
+        "Ruby"
+      <option value="Rust">
+        "Rust"
+      <option value="Scala">
+        "Scala"
+    " "
+    <span id="optionInput" style="display: none">
+      "Option: "
+      <select disabled="" id="option" name="option" prop:value="">
   " "
   <textarea id="code" placeholder="Paste your code here..." prop:focused prop:value="" style="height: 300px; margin-bottom: 10px; width: 100%">
+  <p>
+    <input type="submit" value="Submit">
+  " "
   <input name="type" type="hidden" value="course">
   " "
   <input name="target" type="hidden" value="problemset">
-  " "
-  <input type="submit" value="Submit">
   " ""
 `;
 
@@ -861,7 +959,7 @@ Python3
 --boundary
 Content-Disposition: form-data; name="option"
 
-C++20
+CPython3
 --boundary
 Content-Disposition: form-data; name="target"
 
@@ -875,6 +973,40 @@ Content-Disposition: form-data; name="file"; filename="code.py"
 Content-Type: text/plain
 
 print(1)
+--boundary--
+"
+`;
+
+exports[`extension loaded in Chrome > submits from the task page with the keyboard > upload from the task page 1`] = `
+"--boundary
+Content-Disposition: form-data; name="csrf_token"
+
+token-123
+--boundary
+Content-Disposition: form-data; name="task"
+
+1069
+--boundary
+Content-Disposition: form-data; name="lang"
+
+C++
+--boundary
+Content-Disposition: form-data; name="option"
+
+C++17
+--boundary
+Content-Disposition: form-data; name="target"
+
+problemset
+--boundary
+Content-Disposition: form-data; name="type"
+
+course
+--boundary
+Content-Disposition: form-data; name="file"; filename="code.cpp"
+Content-Type: text/plain
+
+    return 0;
 --boundary--
 "
 `;

@@ -56,6 +56,12 @@ const STYLES = `
     .ext-toc-list li { margin: 2px 0; break-inside: avoid; }
     .ext-toc-list a { color: #009; text-decoration: none; }
     .ext-toc-list a:hover { background-color: #ebebeb; text-decoration: none; }
+    .ext-quick-submit { margin-top: 32px; }
+    .ext-quick-title { font-size: 1em; margin: 0 0 8px; }
+    .ext-quick-code { display: block; box-sizing: border-box; width: 100%; height: 240px; min-height: 120px; resize: vertical; font-family: monospace; font-size: 14px; }
+    .ext-quick-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+    .ext-quick-status { margin-top: 8px; }
+    .ext-quick-error { color: #dc3545; }
     .ext-pre-wrapper { background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 6px; margin-bottom: 1.5em; }
     .ext-pre-header { display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background-color: #e5e7eb; border-top-left-radius: 5px; border-top-right-radius: 5px; border-bottom: 1px solid #d1d5db; font-family: sans-serif; font-size: 0.85em; font-weight: bold; color: #6b7280; }
     ${DARK_MODE} .ext-container { color: #e0e0e0; }
@@ -73,12 +79,16 @@ const STYLES = `
     ${DARK_MODE} .ext-pre-wrapper { background-color: #1e1e1e; border-color: #444; }
     ${DARK_MODE} .ext-pre-header { background-color: #2d2d2d; border-bottom-color: #444; color: #aaa; }
     ${DARK_MODE} .ext-copy-link { color: #8ab4f8 !important; }
+    ${DARK_MODE} .ext-quick-error { color: #ff8a8a; }
+    ${DARK_MODE} .ext-quick-code { color-scheme: dark; }
     ${DARK_MODE} #translate-container select,
     ${DARK_MODE} .ext-topic-sort,
     ${DARK_MODE} .ext-flat-sort,
+    ${DARK_MODE} .ext-quick-submit select,
     ${DARK_MODE} select#lang,
     ${DARK_MODE} select#option { color-scheme: dark; background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }
     ${DARK_MODE} #translate-container select:disabled,
+    ${DARK_MODE} .ext-quick-submit select:disabled,
     ${DARK_MODE} select#lang:disabled,
     ${DARK_MODE} select#option:disabled { background-color: #171717; color: rgba(255, 255, 255, 0.6); }
     ${DARK_MODE} form:has(#lang) input[type="file"]::file-selector-button { background-color: #303030; color: #fff; border: 1px solid gray; border-radius: 3px; }

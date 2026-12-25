@@ -1,5 +1,6 @@
 // Composition root: the one place where browser and extension APIs are wired to the features.
 
+import { createDraftRepository } from "../data/draft-repository.js";
 import { createPreferencesRepository } from "../data/preferences-repository.js";
 import { createProblemMetadataRepository } from "../data/problem-metadata-repository.js";
 import { createSubmissionClient } from "../data/submission-client.js";
@@ -29,7 +30,11 @@ export const createServices = (window) => {
             getLocalUrl: (path) => extension.runtime.getURL(path),
         }),
         preferences: createPreferencesRepository(chrome.storage.local),
+        drafts: createDraftRepository(() => window.sessionStorage),
         translator: createTranslationClient({ fetch: request }),
-        submissions: createSubmissionClient({ fetch: request }),
+        submissions: createSubmissionClient({
+            fetch: request,
+            parseHtml: (html) => new DOMParser().parseFromString(html, "text/html"),
+        }),
     };
 };

@@ -90,6 +90,44 @@ exports[`task page > adds sample boxes, translation, tags, tips and navigation >
                 "Copy"
             <pre style="background-color: transparent; border: medium; margin: 0px; padding: 12px">
               "raw data"
+        <section class="ext-quick-submit" id="ext-quick-submit">
+          <h2 class="ext-quick-title">
+            "Quick Submit"
+          <textarea aria-label="Source code" class="ext-quick-code" placeholder="Paste your code here... (Ctrl+Enter submits)" prop:value="">
+          <div class="ext-quick-controls">
+            <label>
+              "Language: "
+              <select class="ext-quick-language" prop:value="">
+                <option value="">
+                  "?"
+                <option value="Assembly">
+                  "Assembly"
+                <option value="C">
+                  "C"
+                <option value="C++">
+                  "C++"
+                <option value="Haskell">
+                  "Haskell"
+                <option value="Java">
+                  "Java"
+                <option value="Node.js">
+                  "Node.js"
+                <option value="Pascal">
+                  "Pascal"
+                <option value="Python3">
+                  "Python3"
+                <option value="Ruby">
+                  "Ruby"
+                <option value="Rust">
+                  "Rust"
+                <option value="Scala">
+                  "Scala"
+            <label hidden="">
+              "Option: "
+              <select class="ext-quick-option" prop:value="">
+            <button class="ext-quick-button" title="Submit (Ctrl+Enter)" type="button">
+              "Submit"
+          <div class="ext-quick-status" role="status">
       <div class="nav sidebar">
         <h4>
           "Introductory Problems"
@@ -155,6 +193,10 @@ exports[`task page > adds sample boxes, translation, tags, tips and navigation >
 
 exports[`task page > adds sample boxes, translation, tags, tips and navigation > log 1`] = `
 [
+  [
+    "fetch",
+    "/problemset/submit/1083/",
+  ],
   [
     "fetch",
     "https://raw.githubusercontent.com/hungg261/BetterCSES/refs/heads/master/database/tags.json",
@@ -237,6 +279,10 @@ exports[`translation > puts protected parts wherever the translation moved their
 
 exports[`translation > translates the statement while keeping formulas and code > log 1`] = `
 [
+  [
+    "fetch",
+    "/problemset/submit/1083/",
+  ],
   [
     "fetch",
     "https://raw.githubusercontent.com/hungg261/BetterCSES/refs/heads/master/database/tags.json",
@@ -343,5 +389,43 @@ exports[`translation > translates the statement while keeping formulas and code 
         <button style="background: none; border: medium; cursor: pointer">
           "Copy"
       <pre style="background-color: transparent; border: medium; margin: 0px; padding: 12px">
-        "raw data""
+        "raw data"
+  <section class="ext-quick-submit" id="ext-quick-submit">
+    <h2 class="ext-quick-title">
+      "Quick Submit"
+    <textarea aria-label="Source code" class="ext-quick-code" placeholder="Paste your code here... (Ctrl+Enter submits)" prop:value="">
+    <div class="ext-quick-controls">
+      <label>
+        "Language: "
+        <select class="ext-quick-language" prop:value="">
+          <option value="">
+            "?"
+          <option value="Assembly">
+            "Assembly"
+          <option value="C">
+            "C"
+          <option value="C++">
+            "C++"
+          <option value="Haskell">
+            "Haskell"
+          <option value="Java">
+            "Java"
+          <option value="Node.js">
+            "Node.js"
+          <option value="Pascal">
+            "Pascal"
+          <option value="Python3">
+            "Python3"
+          <option value="Ruby">
+            "Ruby"
+          <option value="Rust">
+            "Rust"
+          <option value="Scala">
+            "Scala"
+      <label hidden="">
+        "Option: "
+        <select class="ext-quick-option" prop:value="">
+      <button class="ext-quick-button" title="Submit (Ctrl+Enter)" type="button">
+        "Submit"
+    <div class="ext-quick-status" role="status">"
 `;

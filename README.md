@@ -17,6 +17,7 @@ The following enhancements are integrated directly into the CSES interface to st
 | **Show unsolved** | Filter for attempted tasks not yet solved. | <img src="assets/extension/show_unsolved.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Copy example** | One-click copy for sample inputs and outputs. | <img src="assets/extension/copy_example.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Quick submission** | Submit code via text area without file upload. | <img src="/assets/extension/submit_code.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
+| **Submit from the task page** | Submit from right below the statement. `Alt+Q` jumps to the code box, `Ctrl+Enter` (`Cmd+Enter`) submits, `Tab` indents. | <img src="assets/extension/quick_submit.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Clipboard tools** | Copy source code and shared solutions. | <img src="/assets/extension/copy_code.png" width="400" style="border: 1px solid #ddd; border-radius: 4px; margin-bottom: 4px;"> <br> <img src="/assets/extension/copy_shared_code.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Translation** | Translate problem statements (Beta). | <img src="assets/extension/translate_languages.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
 | **Problem navigator** | Go to the previous or next problem. | <img src="assets/extension/problem_navigation.png" width="400" style="border: 1px solid #ddd; border-radius: 4px;"> |
@@ -37,7 +38,7 @@ npm run check      # build, lint, type-check and every test
 | Folder | Contents |
 | :--- | :--- |
 | `src/core` | Pure logic: routing, statistics, sorting, tag filtering. |
-| `src/data` | Tags/tips, preferences, translation and submission; `fetch` and storage are passed in. |
+| `src/data` | Tags/tips, preferences, code drafts, translation and submission; `fetch` and storage are passed in. |
 | `src/ui` | Shared DOM building blocks and styles. |
 | `src/features` | One module per feature. |
 | `src/content`, `src/popup` | Entry points. `content/services.js` is where browser APIs are wired up. |

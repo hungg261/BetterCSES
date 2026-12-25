@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bootstrap } from "../../src/content/bootstrap.js";
 import { createServices } from "../../src/content/services.js";
 import { initSearchForm } from "../../src/popup/search-form.js";
-import { listPage, resultPage, submitPage, taskPage } from "../support/fixtures.js";
+import { listPage, resultPage, serverSubmitPage, submitPage, taskPage } from "../support/fixtures.js";
 import { usePage } from "../support/page.js";
 
 afterEach(() => {
@@ -25,8 +25,15 @@ describe("bootstrap", () => {
         random: () => 0,
         metadata: { getTags: vi.fn(async () => ["dp"]), getTips: vi.fn(async () => ["tip"]) },
         preferences: { load: vi.fn(async () => ({})), saveLanguage: vi.fn(), saveOption: vi.fn() },
+        drafts: { load: () => "", save: vi.fn() },
         translator: { translate: vi.fn() },
-        submissions: { submit: vi.fn() },
+        submissions: {
+            loadForm: vi.fn(async () => ({
+                csrfToken: "t",
+                languages: [{ value: "C++", label: "C++", options: [], defaultOption: null }],
+            })),
+            submit: vi.fn(),
+        },
         ...overrides,
     });
     const present = () =>
@@ -35,6 +42,7 @@ describe("bootstrap", () => {
             backToTop: 'button[title="Back to Top"]',
             navigation: 'button[title="Next Problem"]',
             samples: ".ext-pre-wrapper",
+            quickSubmit: ".ext-quick-submit",
             translation: "#translate-container",
             metadata: ".nav.sidebar details",
             codeInput: "#code",
@@ -52,7 +60,7 @@ describe("bootstrap", () => {
     };
 
     it.each([
-        ["/problemset/task/1083", taskPage(), ["navigation", "samples", "translation", "metadata"]],
+        ["/problemset/task/1083", taskPage(), ["navigation", "samples", "quickSubmit", "translation", "metadata"]],
         ["/problemset/stats/1083/", taskPage(), ["navigation", "translation", "metadata"]],
         ["/problemset/submit/1083/", submitPage(), ["navigation", "codeInput"]],
         ["/problemset/", listPage(), ["dashboard"]],
@@ -141,6 +149,19 @@ describe("createServices", () => {
             "https://translate.googleapis.com/translate_a/single",
             "/course/send.php",
         ]);
+    });
+
+    it("reads the submit page without running it, and keeps drafts in the tab's storage", async () => {
+        vi.stubGlobal("fetch", async () => ({ ok: true, text: async () => serverSubmitPage({ id: 1 }) }));
+        const services = createServices({ ...fakeWindow(), sessionStorage });
+
+        const form = await services.submissions.loadForm("1");
+        services.drafts.save("1", "code");
+
+        expect(form.csrfToken).toBe("token-123");
+        expect(window.checkSelects).toBeUndefined();
+        expect(sessionStorage.getItem("bettercses:draft:1")).toBe("code");
+        sessionStorage.clear();
     });
 });
 

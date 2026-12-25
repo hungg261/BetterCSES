@@ -32,11 +32,11 @@ describe("task page", () => {
         expect(page.$$(".ext-pre-wrapper")).toHaveLength(0);
     });
 
-    it("adds no sidebar sections and requests nothing without a sidebar", async () => {
+    it("adds no sidebar sections and requests no tags or tips without a sidebar", async () => {
         const page = await openTask({ html: taskPage({ withSidebar: false }) });
 
         expect(page.$$("#translate-container, details")).toHaveLength(0);
-        expect(fetches(page)).toEqual([]);
+        expect(fetches(page)).toEqual(["/problemset/submit/1083/"]);
     });
 
     it("waits for the tags fallback before adding tips", async () => {
