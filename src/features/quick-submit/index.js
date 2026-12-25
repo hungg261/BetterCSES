@@ -3,15 +3,15 @@
 import { getProblemId } from "../../core/routes.js";
 import { isQuickSubmitShortcut, isSubmitShortcut } from "../../core/shortcuts.js";
 import { chooseOption } from "../../core/submit-options.js";
-import { queryElement } from "../../ui/dom.js";
+import { fillSelect, queryElement } from "../../ui/dom.js";
 import { enableTabIndent } from "./code-editor.js";
-import { createPanel, fillSelect } from "./panel.js";
+import { createPanel } from "./panel.js";
 
 /** @typedef {import("../../types").SubmitForm} SubmitForm */
 /** @typedef {import("../../types").Preferences} Preferences */
 /**
  * @typedef {Pick<import("../../types").Services,
- *     "window" | "document" | "pathname" | "navigate" | "submissions" | "preferences" | "drafts">} Deps
+ *     "window" | "document" | "pathname" | "navigate" | "submissions" | "preferences" | "drafts" | "settings">} Deps
  */
 
 /**
@@ -56,7 +56,7 @@ const bindLanguage = (document, { language, option, optionField }, languages, pr
  * @param {string} problemId
  * @param {string} csrfToken
  */
-const bindSubmission = ({ window, submissions, navigate }, panel, problemId, csrfToken) => {
+const bindSubmission = ({ window, submissions, navigate, settings }, panel, problemId, csrfToken) => {
     const { root, code, language, option, optionField, button, showStatus } = panel;
     let sending = false;
 
@@ -123,7 +123,7 @@ const bindSubmission = ({ window, submissions, navigate }, panel, problemId, csr
     button.addEventListener("click", submit);
     // Stopped here so that it does not also reach the page-wide hotkey, which leaves for the submit page.
     root.addEventListener("keydown", (event) => {
-        if (!isSubmitShortcut(event)) return;
+        if (!settings.get().submitShortcut || !isSubmitShortcut(event)) return;
         event.preventDefault();
         event.stopPropagation();
         submit();
@@ -144,14 +144,17 @@ const bindSubmission = ({ window, submissions, navigate }, panel, problemId, csr
  * @param {Preferences} saved
  */
 const mountPanel = (deps, content, problemId, { csrfToken, languages }, saved) => {
-    const { window, document, preferences, drafts } = deps;
+    const { window, document, preferences, drafts, settings } = deps;
     const panel = createPanel(document);
     const { root, code } = panel;
+
+    panel.showShortcut(settings.get().submitShortcut);
+    settings.subscribe(({ submitShortcut }) => panel.showShortcut(submitShortcut));
 
     bindLanguage(document, panel, languages, preferences, saved);
     code.value = drafts.load(problemId);
     code.addEventListener("input", () => drafts.save(problemId, code.value));
-    enableTabIndent(document, code);
+    enableTabIndent(document, code, () => settings.get().indent);
     bindSubmission(deps, panel, problemId, csrfToken);
 
     // Right below the statement, whose last block is the last example.
@@ -160,7 +163,8 @@ const mountPanel = (deps, content, problemId, { csrfToken, languages }, saved) =
     else content.appendChild(root);
 
     window.addEventListener("keydown", (event) => {
-        if (!isQuickSubmitShortcut(event)) return;
+        // Switched off, the panel is hidden and the key is left to the browser.
+        if (!settings.get().quickSubmit || !isQuickSubmitShortcut(event)) return;
         event.preventDefault();
         root.scrollIntoView({ behavior: "smooth", block: "center" });
         code.focus({ preventScroll: true });

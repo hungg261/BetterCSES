@@ -8,8 +8,9 @@ import { sortOptionsHtml } from "./sort-options.js";
 /**
  * @param {Document} document
  * @param {import("../../types").ListedProblem[]} problems
+ * @param {(sort: string) => void} onSort called when the visitor picks an order
  */
-export const createFlatList = (document, problems) => {
+export const createFlatList = (document, problems, onSort) => {
     const sortSelect = createElement(document, "select", { className: "ext-flat-sort" });
     sortSelect.innerHTML = sortOptionsHtml("");
     const list = createElement(document, "ul", { className: "task-list" });
@@ -21,12 +22,22 @@ export const createFlatList = (document, problems) => {
             if (item) list.appendChild(item);
         });
     };
-    sortSelect.addEventListener("change", render);
+    sortSelect.addEventListener("change", () => {
+        render();
+        onSort(sortSelect.value);
+    });
 
     const container = createElement(document, "div", { className: "ext-flat-container" });
     container.style.display = "none";
     container.append(sortSelect, list);
-    return { container, render };
+
+    /** @param {string} sort an order chosen earlier */
+    const sortBy = (sort) => {
+        if (sortSelect.value === sort) return;
+        sortSelect.value = sort;
+        if (container.style.display !== "none") render();
+    };
+    return { container, render, sortBy };
 };
 
 /** @param {Document} document */
@@ -36,9 +47,9 @@ export const createFlattenSetting = (document) => {
     const label = createElement(document, "label", { className: "ext-setting-toggle" });
     label.append(checkbox, "Flatten problem list");
 
-    const settings = createElement(document, "div", { className: "ext-dashboard-settings" });
-    settings.appendChild(label);
-    return { settings, checkbox };
+    const container = createElement(document, "div", { className: "ext-dashboard-settings" });
+    container.appendChild(label);
+    return { container, checkbox };
 };
 
 /**
@@ -46,24 +57,23 @@ export const createFlattenSetting = (document) => {
  *
  * @param {object} options
  * @param {Document} options.document
- * @param {HTMLInputElement} options.checkbox
  * @param {HTMLElement} options.dashboard
  * @param {HTMLElement} options.tableOfContents
  * @param {ReturnType<typeof createFlatList>} options.flatList
+ * @returns {(flat: boolean) => void} switches between the topics and the flat list
  */
-export const bindFlattenToggle = ({ document, checkbox, dashboard, tableOfContents, flatList }) => {
+export const createListSwitch = ({ document, dashboard, tableOfContents, flatList }) => {
     const firstHeading = document.querySelector("h2");
     const topicView = queryElements(document, "h2, .task-list, .ext-topic-stats").filter(
         (element) => element !== firstHeading && element.style.display !== "none" && !dashboard.contains(element)
     );
 
-    checkbox.addEventListener("change", () => {
-        const flat = checkbox.checked;
+    return (flat) => {
         topicView.forEach((element) => {
             element.style.display = flat ? "none" : "";
         });
         tableOfContents.style.display = flat ? "none" : "";
         flatList.container.style.display = flat ? "block" : "none";
         if (flat) flatList.render();
-    });
+    };
 };

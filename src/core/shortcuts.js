@@ -10,6 +10,17 @@
 export const isSubmitShortcut = ({ ctrlKey, metaKey, key }) => (ctrlKey || metaKey) && key === "Enter";
 
 /**
+ * Alt+, or Option+, on a Mac. Option changes what the key types, so the key's position is used
+ * when what it types is not on a plain keyboard.
+ *
+ * @param {KeyPress} press
+ */
+export const isSettingsShortcut = ({ altKey, ctrlKey, metaKey, shiftKey, key, code }) => {
+    if (!altKey || ctrlKey || metaKey || shiftKey) return false;
+    return key === "," || (code === "Comma" && key.charCodeAt(0) > 127);
+};
+
+/**
  * Alt+Q, or Option+Q on a Mac. Ctrl rules it out because Windows reports AltGr as Ctrl+Alt.
  *
  * A layout that types Latin letters is matched by the letter, so that it is the key labelled Q on

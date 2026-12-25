@@ -20,6 +20,8 @@ export const addBackToTopButton = ({ window, document }) => {
         },
     });
 
+    button.classList.add("ext-back-to-top");
+
     window.addEventListener("scroll", () => {
         if (window.scrollY > SHOW_BELOW_PX) {
             button.style.display = "block";

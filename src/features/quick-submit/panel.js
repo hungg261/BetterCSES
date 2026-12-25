@@ -5,21 +5,6 @@ import { createElement } from "../../ui/dom.js";
 
 /**
  * @param {Document} document
- * @param {HTMLSelectElement} select
- * @param {{ value: string, label: string }[]} choices
- */
-export const fillSelect = (document, select, choices) => {
-    select.replaceChildren(
-        ...choices.map(({ value, label }) => {
-            const element = createElement(document, "option", { text: label });
-            element.value = value;
-            return element;
-        })
-    );
-};
-
-/**
- * @param {Document} document
  * @param {string} caption
  * @param {HTMLSelectElement} select
  */
@@ -35,7 +20,6 @@ export const createPanel = (document) => {
     root.id = "ext-quick-submit";
 
     const code = createElement(document, "textarea", { className: "ext-quick-code" });
-    code.placeholder = "Paste your code here... (Ctrl+Enter submits)";
     code.spellcheck = false;
     code.setAttribute("aria-label", "Source code");
 
@@ -45,7 +29,12 @@ export const createPanel = (document) => {
 
     const button = createElement(document, "button", { className: "ext-quick-button", text: "Submit" });
     button.type = "button";
-    button.title = "Submit (Ctrl+Enter)";
+
+    /** @param {boolean} enabled whether Ctrl+Enter submits, which the box and the button announce */
+    const showShortcut = (enabled) => {
+        code.placeholder = enabled ? "Paste your code here... (Ctrl+Enter submits)" : "Paste your code here...";
+        button.title = enabled ? "Submit (Ctrl+Enter)" : "Submit";
+    };
 
     const controls = createElement(document, "div", { className: "ext-quick-controls" });
     controls.append(createField(document, "Language: ", language), optionField, button);
@@ -70,5 +59,5 @@ export const createPanel = (document) => {
         status.append(" ", anchor);
     };
 
-    return { root, code, language, option, optionField, button, showStatus };
+    return { root, code, language, option, optionField, button, showStatus, showShortcut };
 };

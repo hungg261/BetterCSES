@@ -52,6 +52,45 @@ export interface PreferencesRepository {
     saveOption(option: string): Promise<void>;
 }
 
+export interface Settings {
+    quickSubmit: boolean;
+    tags: boolean;
+    tips: boolean;
+    /** The language box in the problem sidebar. */
+    translation: boolean;
+    /** "off", or the code of the language every task is translated to. */
+    translateTo: string;
+    submitShortcut: boolean;
+    /** What Tab types in Quick Submit: "4" or "2" spaces, or "tab". */
+    indent: string;
+    problemNavigation: boolean;
+    backToTop: boolean;
+    dashboardOpen: boolean;
+    flatList: boolean;
+    flatSort: string;
+}
+
+export interface SettingsRepository {
+    load(): Promise<Settings>;
+    save(patch: Partial<Settings>): Promise<void>;
+}
+
+export interface SettingsStore {
+    get(): Readonly<Settings>;
+    /** Reads the stored settings again and announces them. */
+    load(): Promise<void>;
+    /** Never rejects: a change that cannot be saved still applies to this page. */
+    set(patch: Partial<Settings>): Promise<void>;
+    /** Returns a function that stops the announcements. */
+    subscribe(listener: (settings: Readonly<Settings>) => void): () => void;
+}
+
+export interface OriginalViewRepository {
+    keep(pathname: string): void;
+    /** Whether that was asked for this page; asking lasts for one load. */
+    take(pathname: string): boolean;
+}
+
 export interface TranslationClient {
     translate(text: string, targetLanguage: string): Promise<string>;
 }
@@ -104,6 +143,8 @@ export interface Services {
     metadata: ProblemMetadataRepository;
     preferences: PreferencesRepository;
     drafts: DraftRepository;
+    settings: SettingsStore;
+    originalView: OriginalViewRepository;
     translator: TranslationClient;
     submissions: SubmissionClient;
 }

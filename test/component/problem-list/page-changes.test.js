@@ -7,6 +7,7 @@ import { enhanceProblemList } from "../../../src/features/problem-list/index.js"
 import { createTableOfContents } from "../../../src/features/problem-list/toc.js";
 import { listPage } from "../../support/fixtures.js";
 import { usePage } from "../../support/page.js";
+import { memorySettings } from "../../support/settings.js";
 
 const enhance = () =>
     enhanceProblemList({
@@ -16,6 +17,7 @@ const enhance = () =>
         confirm: vi.fn(),
         navigate: vi.fn(),
         random: Math.random,
+        settings: memorySettings(),
     });
 const $ = (selector) => document.querySelector(selector);
 const names = (selector) => Array.from(document.querySelectorAll(`${selector} > li > a`), (a) => a.firstChild.textContent);
@@ -85,6 +87,123 @@ describe("enhanced problem list", () => {
 
         expect(names(".ext-flat-container .task-list")[0]).toBe("No Tags Yet");
         expect(names(".ext-flat-container .task-list")).toHaveLength(7);
+    });
+});
+
+describe("enhanced problem list and the settings", () => {
+    const enhanceWith = (values) => {
+        usePage(listPage());
+        const settings = memorySettings(values);
+        enhanceProblemList({ window, document, metadata: {}, confirm: vi.fn(), navigate: vi.fn(), random: () => 0, settings });
+        return settings;
+    };
+    const checkbox = () => $(".ext-setting-toggle input");
+    const view = () => [
+        checkbox().checked,
+        $(".ext-flat-container").style.display,
+        $("#topic-1").style.display,
+        $(".ext-dashboard").open,
+    ];
+    const flat = () => names(".ext-flat-container .task-list");
+
+    it("remembers the flat list and its order", () => {
+        const settings = enhanceWith();
+
+        checkbox().click();
+        change($(".ext-flat-sort"), "acRate");
+
+        expect(settings.get()).toMatchObject({ flatList: true, flatSort: "acRate" });
+        checkbox().click();
+        expect(settings.get()).toMatchObject({ flatList: false, flatSort: "acRate" });
+    });
+
+    it("opens flat and sorted when it was left that way", () => {
+        enhanceWith({ flatList: true, flatSort: "solvers" });
+
+        expect(view()).toEqual([true, "block", "none", true]);
+        expect($(".ext-flat-sort").value).toBe("solvers");
+        expect(flat()[0]).toBe("No Tags Yet");
+    });
+
+    it("leaves the page as built when the list is not flat", () => {
+        enhanceWith();
+
+        expect(view()).toEqual([false, "none", "", true]);
+        expect($("#topic-1").hasAttribute("style")).toBe(false);
+    });
+
+    it("starts with the dashboard closed when that is chosen", () => {
+        enhanceWith({ dashboardOpen: false });
+
+        expect(view()).toEqual([false, "none", "", false]);
+    });
+
+    it("opens the dashboard for a flat list, which is inside it", () => {
+        enhanceWith({ dashboardOpen: false, flatList: true });
+
+        expect(view()).toEqual([true, "block", "none", true]);
+    });
+
+    it("follows changes made in the settings panel", () => {
+        const settings = enhanceWith();
+
+        settings.set({ dashboardOpen: false });
+        expect(view()).toEqual([false, "none", "", false]);
+        settings.set({ flatList: true });
+        expect(view()).toEqual([true, "block", "none", true]);
+        settings.set({ flatList: false });
+        expect(view()).toEqual([false, "none", "", true]);
+        settings.set({ dashboardOpen: true });
+        settings.set({ dashboardOpen: false });
+        expect(view()).toEqual([false, "none", "", false]);
+    });
+
+    it("keeps the dashboard open while the list is flat, whatever the default", () => {
+        const settings = enhanceWith({ flatList: true });
+
+        settings.set({ dashboardOpen: false });
+
+        expect(view()).toEqual([true, "block", "none", true]);
+    });
+
+    it("does not close a dashboard under the visitor who un-flattens the list in it", () => {
+        enhanceWith({ dashboardOpen: false });
+        $(".ext-dashboard").open = true;
+
+        checkbox().click();
+        checkbox().click();
+
+        expect(view()).toEqual([false, "none", "", true]);
+    });
+
+    it("opens a dashboard the visitor closed when the list is flattened from the panel", () => {
+        const settings = enhanceWith();
+        $(".ext-dashboard").open = false;
+
+        settings.set({ flatList: true });
+
+        expect($(".ext-dashboard").open).toBe(true);
+    });
+
+    it("leaves a dashboard the visitor closed alone when something else changes", () => {
+        const settings = enhanceWith();
+        $(".ext-dashboard").open = false;
+
+        settings.set({ tags: false });
+
+        expect($(".ext-dashboard").open).toBe(false);
+    });
+
+    it("sorts the flat list again when the settings are reset", () => {
+        const settings = enhanceWith({ flatList: true });
+        const original = flat();
+        change($(".ext-flat-sort"), "solvers");
+        expect(flat()).not.toEqual(original);
+
+        settings.set({ flatSort: "default" });
+
+        expect($(".ext-flat-sort").value).toBe("default");
+        expect(flat()).toEqual(original);
     });
 });
 

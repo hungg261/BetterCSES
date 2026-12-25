@@ -8,8 +8,10 @@ import { enhanceProblemList } from "../features/problem-list/index.js";
 import { addProblemNavigation } from "../features/problem-navigation.js";
 import { addQuickSubmit } from "../features/quick-submit/index.js";
 import { formatSampleBlocks } from "../features/sample-blocks.js";
+import { addSettingsMenu } from "../features/settings-menu/index.js";
 import { addSubmitHotkey } from "../features/submit-hotkey.js";
 import { addTranslationSection } from "../features/translation/index.js";
+import { reflectSettings } from "../ui/settings-classes.js";
 import { injectStyles } from "../ui/styles.js";
 
 /**
@@ -27,14 +29,41 @@ const runFeature = async (name, feature) => {
 };
 
 /**
+ * Starts a feature that costs something as soon as its setting is on: now, or when it is turned on.
+ *
+ * @param {import("../types").SettingsStore} settings
+ * @param {"quickSubmit"} key
+ * @param {() => unknown} start
+ */
+const onceEnabled = (settings, key, start) => {
+    if (settings.get()[key]) {
+        start();
+        return;
+    }
+    const unsubscribe = settings.subscribe((next) => {
+        if (!next[key]) return;
+        unsubscribe();
+        start();
+    });
+};
+
+/**
  * Starts the features that belong to the current page.
  *
  * @param {import("../types").Services} services
  */
-export const bootstrap = (services) => {
+export const bootstrap = async (services) => {
     const routes = getRoutes(services.url);
+    const { document, settings } = services;
 
-    runFeature("styles", () => injectStyles(services.document));
+    runFeature("styles", () => injectStyles(document));
+    // The features below follow the settings. If they cannot be read, the defaults apply.
+    await runFeature("settings", () => settings.load());
+    runFeature("hidden features", () => {
+        reflectSettings(document, settings.get());
+        settings.subscribe((next) => reflectSettings(document, next));
+    });
+    runFeature("settings menu", () => addSettingsMenu(services));
     runFeature("back to top", () => addBackToTopButton(services));
     runFeature("submit hotkey", () => addSubmitHotkey(services));
     runFeature("problem navigation", () => addProblemNavigation(services));
@@ -48,9 +77,9 @@ export const bootstrap = (services) => {
     if (routes.problem) {
         if (routes.task) {
             runFeature("sample blocks", () => formatSampleBlocks(services));
-            runFeature("quick submit", () => addQuickSubmit(services));
+            onceEnabled(settings, "quickSubmit", () => runFeature("quick submit", () => addQuickSubmit(services)));
         }
-        runFeature("translation", () => addTranslationSection(services));
+        runFeature("translation", () => addTranslationSection(services, { automatic: routes.task }));
         // Tips wait for tags so that they always end up below them.
         runFeature("tags", () => addTagsSection(services)).then(() =>
             runFeature("tips", () => addTipsSection(services))
